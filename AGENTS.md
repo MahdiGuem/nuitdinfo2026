@@ -42,12 +42,18 @@ src/museum/focus.ts           close-up camera placement in front of an exhibit
 src/museum/hold.ts            press-and-hold gesture (tap = turn the object, hold = close-up + details card)
 src/museum/components/        Surface, SpaceView, ExhibitObject, StickerView, Box, Hud (arrow pad), InspectPanel,
                               StickerBook, SettingsMenu, HoldRing
+src/assistant/api.ts          assistant "brains" PLACEHOLDERS: askAssistant (Talk), planTour (Guided tour). Replace these, keep signatures
+src/assistant/actions.ts      orb actions (takeMeSomewhere, talk, guidedTour), exhibitBubble, startTour/endTour (tour runner)
+src/assistant/travel.ts       pathBetween (BFS on the nav graph), walkTo (step-by-step walk, interruptible)
+src/museum/components/Assistant.tsx  guide mascot: sprite poses, speech bubble (typewriter/choices/input), orb menu, mute + call-back tab
 src/editor/                   ?edit=1 placement editor (dev only)
 src/store/                    zustand: layoutStore (editable layout), viewStore (camera/UI), settingsStore (gear menu, persisted),
-                              bookStore (sticker book open/fresh sticker),
+                              bookStore (sticker book open/fresh sticker), assistantStore (bubble, pose, orbs, tour; `muted` persisted),
                               collectionStore (persisted to localStorage), editorStore
 src/app/api/dev/              dev-only routes: POST layout (writes the JSON), GET sticker assets
 public/stickers/              sticker art (auto-listed in the editor)
+public/assistant/             guide sprites: smiling, talking, presenting, thinking, showing (.png; paths in assistantStore SPRITES;
+                              a drawn placeholder shows while a file is missing)
 public/objects/               exhibit pictures (`MuseumObject.asset`; transparent PNG cut-outs work best)
 ```
 

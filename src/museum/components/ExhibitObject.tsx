@@ -3,6 +3,7 @@ import type { CSSProperties, PointerEvent } from "react";
 import { getExhibit } from "@/data/exhibits";
 import { useEditorStore } from "@/store/editorStore";
 import { useViewStore } from "@/store/viewStore";
+import { closeUpShift } from "@/store/assistantStore";
 import { findItem, useLayoutStore } from "@/store/layoutStore";
 import { PERSPECTIVE } from "../camera";
 import { focusFor } from "../focus";
@@ -47,7 +48,7 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
       () => {
         const layout = useLayoutStore.getState().layout;
         const found = findItem(layout, obj.id);
-        if (found) useViewStore.getState().focusOn(obj.id, focusFor(layout, found.space, obj, PERSPECTIVE));
+        if (found) useViewStore.getState().focusOn(obj.id, focusFor(layout, found.space, obj, PERSPECTIVE, closeUpShift()));
       },
       // Tap: turn the object aside if something is hidden behind it.
       () => hidesSticker && useViewStore.getState().toggleLift(obj.id),

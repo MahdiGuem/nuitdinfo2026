@@ -1,16 +1,16 @@
 /**
  * Where to put the camera for a close-up of an exhibit: in front of it, at its height,
- * far enough that it fills a good part of the screen, shifted so the object sits
- * left of center (the details card is on the right).
+ * far enough that it fills a good part of the screen, shifted sideways so the object
+ * leaves room for the details card / assistant bubble.
  */
 import type { Focus } from "@/store/viewStore";
 import { localToWorld, mountBase, spaceDims, spacePose } from "./geometry";
 import type { Layout, MuseumObject, SpaceDef } from "./types";
 
-/** How far left of center the object appears (screen px at the stage perspective). */
+/** How far left of center the object appears by default (screen px at the stage perspective; negative = right). */
 const SCREEN_SHIFT = 170;
 
-export function focusFor(layout: Layout, space: SpaceDef, obj: MuseumObject, perspective: number): Focus {
+export function focusFor(layout: Layout, space: SpaceDef, obj: MuseumObject, perspective: number, shift = SCREEN_SHIFT): Focus {
   const { w, d, h } = spaceDims(layout, space);
   // Object center (space-local), outward normal, facing toward the object, height above floor.
   let cx = 0, cz = 0, nx = 0, nz = 0, yawLocal = 0, eye = h - obj.y, extra = 0;
@@ -41,8 +41,8 @@ export function focusFor(layout: Layout, space: SpaceDef, obj: MuseumObject, per
   const p = localToWorld(pose, cx + nx * dist, cz + nz * dist);
   const yaw = pose.yaw + yawLocal;
 
-  // Step right so the object shows up left of center.
+  // Step sideways so the object shows up off center.
   const a = (yaw * Math.PI) / 180;
-  const side = (SCREEN_SHIFT * dist) / perspective;
+  const side = (shift * dist) / perspective;
   return { x: p.x + Math.cos(a) * side, z: p.z - Math.sin(a) * side, yaw, eye };
 }

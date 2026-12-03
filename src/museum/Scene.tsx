@@ -2,10 +2,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { EditorPanel } from "@/editor/EditorPanel";
 import { useEditorDrag } from "@/editor/useEditorDrag";
+import { useAssistantStore } from "@/store/assistantStore";
 import { useEditorStore } from "@/store/editorStore";
 import { useLayoutStore } from "@/store/layoutStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useViewStore } from "@/store/viewStore";
+import { Assistant } from "./components/Assistant";
 import { Hud } from "./components/Hud";
 import { InspectPanel } from "./components/InspectPanel";
 import { SpaceView } from "./components/SpaceView";
@@ -26,6 +28,7 @@ export default function Scene() {
   const focus = useViewStore((s) => s.focus);
   const editing = useEditorStore((s) => s.enabled);
   const dragging = useEditorStore((s) => s.draggingId !== null);
+  const muted = useAssistantStore((s) => s.muted);
   const moveMs = useSettingsStore((s) => (s.animateCamera ? s.moveMs : 0));
 
   const graph = useMemo(() => buildNavGraph(layout), [layout]);
@@ -68,7 +71,13 @@ export default function Scene() {
       {focus && <div className="focus-catcher" onClick={() => useViewStore.getState().unfocus()} />}
       <Hud graph={graph} />
       <HoldRing />
-      {editing ? <EditorPanel currentSpaceId={node.spaceId} /> : <InspectPanel />}
+      {/* The guide presents exhibits in close-up; the details card is the fallback while she's muted. */}
+      {editing ? <EditorPanel currentSpaceId={node.spaceId} /> : (
+        <>
+          {muted && <InspectPanel />}
+          <Assistant graph={graph} />
+        </>
+      )}
       <StickerBook layout={layout} />
     </div>
   );
