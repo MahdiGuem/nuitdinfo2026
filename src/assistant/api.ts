@@ -1,10 +1,16 @@
 /**
- * The assistant's "brains": placeholders to be replaced by the real implementation
- * (AI chat for "Talk", tour planning for "Guided tour").
- * Keep these signatures; the assistant UI only depends on them.
+ * The Guide assistant's "brains". These two functions are the ONLY API the UI calls;
+ * signatures are kept exactly as agreed with the partner UI.
+ *
+ * Real data: EXHIBITS + museum.layout.json via src/ai/*. AI is optional —
+ * everything still works (answer + tour) with no key, no network, no invented facts.
  */
-import { getExhibit } from "@/data/exhibits";
-import { allSpaces } from "@/museum/geometry";
+import { TourIntentOutput } from "@/ai/tools";
+import { buildMuseumContext } from "@/ai/context";
+import { buildTourPlan, parseTourIntentLocally } from "@/ai/tourPlanner";
+import { useCollectionStore } from "@/store/collectionStore";
+import { useLayoutStore } from "@/store/layoutStore";
+import { useViewStore } from "@/store/viewStore";
 import type { Layout } from "@/museum/types";
 
 /** What the visitor is doing when they ask something. */
@@ -30,34 +36,82 @@ export interface TourPlan {
   stops: TourStop[];
 }
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Honest, non-fabricating fallback: the AI answer is the only real answer. */
+const UNAVAILABLE = "I can't answer that right now. Please try again in a moment.";
 
-/** "Talk": answer a free-form question. PLACEHOLDER. */
+/** "Talk": answer a free-form question, grounded in the real museum. */
 export async function askAssistant(question: string, ctx: AssistantContext): Promise<string> {
-  await wait(900);
-  const about = ctx.exhibitId ? getExhibit(ctx.exhibitId)?.title : null;
-  return `Placeholder text: soon I'll really answer "${question}"${about ? ` about ${about}` : ""}.`;
+  const view = useViewStore.getState();
+  const layout = useLayoutStore.getState().layout;
+  const stickers = useCollectionStore.getState().stickers;
+  const museumContext = buildMuseumContext({
+    layout,
+    nodeId: ctx.nodeId || view.nodeId,
+    yaw: view.yaw,
+    moving: view.moving,
+    inspectedId: ctx.objectId,
+    collectedStickerIds: stickers,
+    discoveredExhibitIds: [],
+    discoveredRoomIds: [],
+    editing: false,
+  });
+
+  try {
+    const res = await fetch("/api/assistant", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        mode: "ask",
+        question,
+        context: museumContext,
+        history: [{ kind: ctx.exhibitId ? "exhibit-inspected" : "ask", id: ctx.exhibitId ?? undefined }],
+      }),
+    });
+    if (!res.ok || !res.body) return UNAVAILABLE;
+    // Consume the provider stream. No local answer generator: never fabricate.
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let answer = "";
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        answer += decoder.decode(value, { stream: true });
+      }
+      answer += decoder.decode();
+    } finally {
+      reader.releaseLock?.();
+    }
+    return answer.trim() || UNAVAILABLE;
+  } catch {
+    return UNAVAILABLE;
+  }
 }
 
 /**
- * "Guided tour": turn the visitor's wish into a list of stops. PLACEHOLDER:
- * exhibits whose text mentions one of the words, else everything, in chronological order.
+ * "Guided tour": turn the visitor's wish into real stops. The AI only parses the
+ * request; every stop is an object id from the layout passed in by the UI.
  */
 export async function planTour(request: string, layout: Layout): Promise<TourPlan> {
-  await wait(1200);
-  const words = request.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
-  const all = allSpaces(layout)
-    .flatMap((s) => s.objects)
-    .map((o) => ({ o, ex: getExhibit(o.exhibit) }))
-    .filter((x) => x.ex)
-    .sort((a, b) => a.ex!.year - b.ex!.year);
-  const text = (x: (typeof all)[number]) => `${x.ex!.title} ${x.ex!.tagline} ${x.ex!.description}`.toLowerCase();
-  const matching = all.filter((x) => words.some((w) => text(x).includes(w)));
-  const picked = (matching.length ? matching : all).slice(0, 4);
-  return {
-    intro: matching.length
-      ? `Placeholder text: I found ${picked.length} stop${picked.length > 1 ? "s" : ""} for you. Follow me!`
-      : "Placeholder text: let me show you a few highlights. Follow me!",
-    stops: picked.map((x) => ({ objectId: x.o.id })),
-  };
+  try {
+    const res = await fetch("/api/assistant", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ mode: "tour", question: request }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { ok: boolean; intent?: unknown };
+      const parsed = TourIntentOutput.safeParse(data.intent);
+      if (parsed.success) {
+        const i = parsed.data;
+        return buildTourPlan(
+          { yearMin: i.yearMin, yearMax: i.yearMax, maxStops: i.maxStops, focusExhibitIds: i.focusExhibitIds, reason: i.reason },
+          layout,
+        );
+      }
+    }
+  } catch {
+    // offline / no key -> local parser, same real-data planner
+  }
+  return buildTourPlan(parseTourIntentLocally(request), layout);
 }

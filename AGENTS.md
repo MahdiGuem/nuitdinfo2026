@@ -110,6 +110,13 @@ public/objects/               exhibit pictures (`MuseumObject.asset`; transparen
 
 - Remote: `https://github.com/MahdiGuem/nuitdinfo20226.git`, branch `main`.
 - **No `Co-Authored-By` / AI attribution trailers in commit messages.**
+
+### Commits
+
+- **One-line, simple, clear** commit messages. No body needed.
+- **Conventional Commits** format: `<type>(<scope>): <short summary>`. Imperative, lowercase, no trailing period.
+- `<type>` ∈ `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`, `perf`, `build`, `ci`; `<scope>` = touched area.
+- Examples: `feat(assistant): answer exhibit questions`, `feat(tour): plan real stops from layout`, `fix(mcp): validate sticker id`.
 - Commit `museum.layout.json` after saving from the editor. Don't commit `.next/`, `node_modules/`,
   `next-env.d.ts`, `*.tsbuildinfo`.
 
