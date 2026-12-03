@@ -8,7 +8,7 @@
  * Space-local frame: the space's entrance is at z = 0 (center x = 0),
  * the space extends toward -z by its depth `d`, width `w` along x.
  */
-import { isRoom, type Layout, type SpaceDef, type SurfaceId, type WallSurfaceId } from "./types";
+import { isRoom, type Layout, type Mount, type SpaceDef, type SurfaceId, type WallSurfaceId } from "./types";
 
 export interface Dims {
   w: number;
@@ -28,6 +28,8 @@ export interface Opening {
   x: number;
   w: number;
   h: number;
+  /** Sign shown above the opening (name of the space it leads to). */
+  label?: string;
 }
 
 export interface Rect {
@@ -109,7 +111,7 @@ export function floorToWorld(layout: Layout, space: SpaceDef, fx: number, fy: nu
 export function spaceOpenings(layout: Layout, space: SpaceDef): Partial<Record<SurfaceId, Opening[]>> {
   const door = layout.door;
   if (isRoom(space)) {
-    return { front: [{ x: space.size.w / 2, w: door.w, h: door.h }] };
+    return { front: [{ x: space.size.w / 2, w: door.w, h: door.h, label: layout.hallway.name }] };
   }
   const S = space.slotWidth;
   const L = space.slots * S;
@@ -118,8 +120,8 @@ export function spaceOpenings(layout: Layout, space: SpaceDef): Partial<Record<S
   for (const r of layout.rooms) {
     const c = r.slot * S + S / 2;
     // Left wall runs from the hallway start (z=0) forward; right wall runs from the far end back.
-    if (r.side === "left") left.push({ x: c, w: door.w, h: door.h });
-    else right.push({ x: L - c, w: door.w, h: door.h });
+    if (r.side === "left") left.push({ x: c, w: door.w, h: door.h, label: r.name });
+    else right.push({ x: L - c, w: door.w, h: door.h, label: r.name });
   }
   return { left, right };
 }
@@ -152,4 +154,16 @@ export function angleDelta(from: number, to: number): number {
 /** Facing (deg) to look from a to b. */
 export function yawTowards(a: { x: number; z: number }, b: { x: number; z: number }): number {
   return (Math.atan2(-(b.x - a.x), -(b.z - a.z)) * 180) / Math.PI;
+}
+
+/** Base dimensions for floor mounts, derived from the artifact width. */
+export function mountBase(mount: Mount, w: number): { w: number; d: number; h: number } {
+  switch (mount) {
+    case "table":
+      return { w: Math.max(w + 60, 180), d: 110, h: 85 };
+    case "pedestal":
+      return { w: w + 30, d: w + 30, h: 105 };
+    case "stand":
+      return { w: w + 20, d: 60, h: 8 };
+  }
 }

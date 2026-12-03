@@ -39,9 +39,7 @@ img { display: block; }
 .space,
 .surface,
 .floor-assembly,
-.box3d,
-.nav-arrows,
-.nav-arrow-anchor {
+.box3d {
   position: absolute;
   left: 0;
   top: 0;
@@ -88,7 +86,7 @@ img { display: block; }
 }
 
 .artwork--wall {
-  transform-origin: 50% 0;
+  transform-origin: 0 50%; /* turns aside on its left edge, like a door */
   transition: transform 600ms cubic-bezier(0.3, 1.4, 0.5, 1);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
   border: 10px solid #2b2724;
@@ -98,6 +96,13 @@ img { display: block; }
   transform-origin: 50% 100%;
 }
 .artwork__img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+/* Framed image: light mat behind transparent areas. */
+.artwork--wall .artwork__img { background: #f4f1ea; }
+/* Cut-out image (frame: false): no frame, the PNG's own shape casts the shadow. */
+.artwork--wall.artwork--cutout { border: 0; background: none; box-shadow: none; }
+.artwork--wall.artwork--cutout .artwork__img { background: none; }
+.artwork--cutout .artwork__img,
+.artwork--upright .artwork__img { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }
 .artwork__placeholder {
   width: 100%;
   height: 100%;
@@ -137,29 +142,8 @@ img { display: block; }
 .sticker.is-leaving { opacity: 0; }
 .sticker.is-collected { opacity: 0.35; }
 
-/* ───────── floor arrows ───────── */
-.nav-arrows { transition: opacity 250ms ease; }
-.nav-arrows.is-hidden { opacity: 0; pointer-events: none; }
-.nav-arrow {
-  position: absolute;
-  width: 120px;
-  height: 150px;
-  margin-left: -60px;
-  margin-top: -75px;
-  background: none;
-  border: 0;
-  transform: rotateX(90deg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  backface-visibility: hidden;
-}
-.nav-arrow svg { width: 100px; height: 100px; fill: rgba(255, 255, 255, 0.75); filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.35)); transition: fill 150ms; }
-.nav-arrow span { font-size: 20px; font-weight: 700; color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 4px #000; }
-.nav-arrow:hover svg { fill: var(--accent); }
-
 /* ───────── HUD ───────── */
-.hud { position: fixed; inset: 0; pointer-events: none; }
+.hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; } /* above the inspect panel, below the book */
 .hud > * { pointer-events: auto; }
 .hud__title {
   position: absolute;
@@ -172,52 +156,449 @@ img { display: block; }
 }
 .hud__title span { color: var(--muted); font-size: 14px; }
 
-.hud__collection {
+/* Right-side HUD elements slide left when the editor panel is open. */
+.museum.is-editing .settings-gear,
+.museum.is-editing .book-closed { right: 376px; }
+.museum.is-editing .pad { translate: calc(-50% - 180px) 0; }
+
+/* ───────── movement pad (arrow-key layout, lying on the floor) ───────── */
+.pad {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  translate: -50% 0;
+  perspective: 420px;
+  perspective-origin: 50% 0%;
+  transition: opacity 250ms ease;
+}
+.pad.is-hidden { opacity: 0; pointer-events: none; }
+.pad__floor {
+  display: grid;
+  grid-template-columns: repeat(3, 96px);
+  grid-template-rows: repeat(2, 96px);
+  gap: 2px;
+  transform: rotateX(56deg);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+}
+.pad__btn {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: none;
+  border: 0;
+  transition: transform 150ms, opacity 150ms;
+}
+/* Same look as the original floor arrow: soft white with a glow. */
+.pad__btn svg {
+  width: 100%;
+  height: 100%;
+  fill: rgba(255, 255, 255, 0.78);
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.4)) drop-shadow(0 4px 3px rgba(0, 0, 0, 0.45));
+  transition: fill 150ms;
+}
+.pad__btn--up { grid-column: 2; grid-row: 1; }
+.pad__btn--left { grid-column: 1; grid-row: 2; }
+.pad__btn--down { grid-column: 2; grid-row: 2; }
+.pad__btn--right { grid-column: 3; grid-row: 2; }
+.pad__btn--left svg { rotate: -90deg; }
+.pad__btn--down svg { rotate: 180deg; }
+.pad__btn--right svg { rotate: 90deg; }
+.pad__btn:not(:disabled):hover { transform: translateZ(10px) scale(1.06); }
+.pad__btn:not(:disabled):hover svg { fill: var(--accent); }
+.pad__btn:disabled { opacity: 0.25; cursor: default; }
+
+/* ───────── hold-to-inspect ring ───────── */
+.hold-ring {
+  position: fixed;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  pointer-events: none;
+  z-index: 15;
+  rotate: -90deg;
+  animation: fade-in 120ms ease 120ms both; /* a quick tap never shows it */
+}
+.hold-ring circle { fill: none; stroke-width: 5; }
+.hold-ring__track { stroke: rgba(0, 0, 0, 0.35); }
+.hold-ring__fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 4px rgba(58, 134, 255, 0.8));
+  animation: hold-fill var(--hold-ms) linear forwards;
+}
+@keyframes hold-fill { to { stroke-dashoffset: 0; } }
+
+/* While close-up on an exhibit, a click anywhere walks back. */
+.focus-catcher { position: fixed; inset: 0; z-index: 4; cursor: zoom-out; }
+.museum.is-focused .item { pointer-events: none; }
+
+/* ───────── settings (full screen) ───────── */
+.settings-gear {
   position: absolute;
   right: 16px;
   top: 14px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.settings-gear svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  transition: rotate 400ms ease;
+}
+.settings-gear:hover svg { rotate: 60deg; stroke: var(--accent); }
+.settings-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: rgba(8, 10, 16, 0.86);
+  backdrop-filter: blur(10px);
+  animation: fade-in 200ms ease;
+  overflow-y: auto;
+}
+.settings-screen__inner {
+  width: min(520px, 100%);
   display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: settings-in 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes settings-in { from { transform: translateY(24px); opacity: 0; } }
+.settings-screen__head { display: flex; align-items: center; justify-content: space-between; }
+.settings-screen__head h2 { font-size: 34px; }
+.settings-screen__close { background: none; border: 0; font-size: 36px; color: var(--muted); line-height: 1; }
+.settings-screen__close:hover { color: var(--ink); }
+.settings-group { display: flex; flex-direction: column; gap: 10px; }
+.settings-group h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.settings-row {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--panel);
+  gap: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--line);
-  font-weight: 700;
+  cursor: pointer;
 }
-.museum.is-editing .hud__collection { right: 376px; }
-.hud__stickers { display: flex; }
-.hud__stickers img { width: 26px; height: 26px; margin-left: -6px; }
-.hud__reset { background: none; border: 0; color: var(--muted); }
-
-.hud__turn {
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  translate: -50% 0;
-  display: flex;
-  gap: 8px;
-}
-.hud__turn button,
-.hud__edge {
-  background: var(--panel);
+.settings-row > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.settings-row small { color: var(--muted); }
+.settings-row--stack { flex-direction: column; align-items: stretch; cursor: default; }
+.settings-row--stack input[type="range"] { width: 100%; accent-color: var(--accent); }
+.settings-row.is-disabled { opacity: 0.4; }
+.settings-scale { display: flex; justify-content: space-between; color: var(--muted); }
+.settings-danger {
+  align-self: flex-start;
+  background: none;
   border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--muted);
+}
+.settings-danger:hover { color: var(--ink); border-color: #c0392b; }
+.switch {
+  appearance: none;
+  width: 38px;
+  height: 22px;
   border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 18px;
+  background: #3a3c45;
+  position: relative;
+  cursor: pointer;
   transition: background 150ms;
 }
-.hud__turn button:hover,
-.hud__edge:hover { background: var(--accent); }
-.hud__edge { position: absolute; font-size: 15px; font-weight: 600; }
-.hud__edge--left { left: 16px; top: 50%; }
-.hud__edge--right { right: 16px; top: 50%; }
-.museum.is-editing .hud__edge--right { right: 376px; }
-.hud__edge--behind { left: 50%; bottom: 72px; translate: -50% 0; }
+.switch::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 150ms;
+}
+.switch:checked { background: var(--accent); }
+.switch:checked::after { translate: 16px 0; }
+
+/* ───────── door signs ───────── */
+.door-sign {
+  position: absolute;
+  transform: translateY(-50%) translateZ(3px);
+  padding: 7px 12px 8px;
+  border-radius: 4px;
+  background: #1c1f27;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border-left: 5px solid var(--accent);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+/* ───────── sticker book (closed) ───────── */
+.book-closed {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  width: 84px;
+  height: 108px;
+  background: none;
+  border: 0;
+  perspective: 600px;
+  transition: transform 200ms ease;
+}
+.book-closed:hover { transform: translateY(-3px); }
+.book-closed__pages,
+.book-closed__cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 8px 8px 3px;
+}
+.book-closed__pages {
+  background: repeating-linear-gradient(90deg, #f4ecd8 0 2px, #e2d6bb 2px 3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  translate: 3px 3px;
+}
+.book-closed__cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0 9px, rgba(255, 255, 255, 0.08) 9px 11px, transparent 11px),
+    radial-gradient(circle at 30% 20%, #2f5fb3, #16294f 75%);
+  border: 2px solid #0f1d3a;
+  transform-origin: 0 50%;
+  transition: transform 350ms cubic-bezier(0.3, 1.3, 0.5, 1);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+.book-closed:hover .book-closed__cover { transform: rotateY(-32deg); }
+.book-closed__count { font-size: 26px; font-weight: 800; line-height: 1; padding-left: 8px; }
+.book-closed__count small { font-size: 15px; opacity: 0.7; }
+.book-closed__label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  padding-left: 8px;
+}
+
+/* ───────── sticker book (open) ───────── */
+.book-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 8, 14, 0.6);
+  backdrop-filter: blur(4px);
+  animation: fade-in 250ms ease;
+}
+@keyframes fade-in { from { opacity: 0; } }
+.book-open {
+  position: relative;
+  display: flex;
+  width: min(900px, 100%);
+  height: min(540px, 100%);
+  perspective: 1600px;
+  color: #3b3226;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5));
+  animation: book-in 560ms cubic-bezier(0.2, 0.9, 0.25, 1.05);
+}
+/* Closing: the cover swings shut, then the book slides off the bottom of the screen. */
+.book-open.is-closing { animation: book-out 450ms cubic-bezier(0.5, 0, 0.8, 0.4) 300ms forwards; }
+.book-open.is-closing .book-leaf { animation: leaf-close 320ms ease-in forwards; }
+.book-overlay.is-closing { animation: fade-out 450ms ease 300ms forwards; }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes book-out {
+  to { transform: translateY(110vh) rotate(8deg) scale(0.85); }
+}
+@keyframes leaf-close {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+@keyframes book-in {
+  from { transform: translateY(110vh) rotate(-8deg) scale(0.85); }
+}
+.book-page {
+  flex: 1;
+  padding: 32px;
+  background: #f6efdc;
+  overflow-y: auto;
+}
+.book-leaf {
+  flex: 1;
+  position: relative;
+  z-index: 1; /* paints over the right page while closed */
+  transform-style: preserve-3d;
+  transform-origin: 100% 50%; /* the spine */
+  animation: leaf-open 700ms cubic-bezier(0.3, 0.85, 0.3, 1) 450ms both;
+}
+@keyframes leaf-open {
+  from { transform: rotateY(180deg); }
+}
+.book-page--left {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 12px 0 0 12px;
+  background: linear-gradient(90deg, #f6efdc 85%, #e6dcc2);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Outside of the leaf: same look as the closed-book button. */
+.book-cover {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+  border-radius: 6px 14px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0 26px, rgba(255, 255, 255, 0.08) 26px 31px, transparent 31px),
+    radial-gradient(circle at 30% 20%, #2f5fb3, #16294f 75%);
+  border: 4px solid #0f1d3a;
+  box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.08);
+}
+.book-cover__count { font-size: 84px; font-weight: 800; line-height: 1; padding-left: 26px; }
+.book-cover__count small { font-size: 44px; opacity: 0.7; }
+.book-cover__label { font-size: 22px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.8; padding-left: 26px; }
+
+.book-page--right {
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(90deg, #e6dcc2, #f6efdc 15%);
+}
+.book-page h2 { font-size: 30px; color: #16294f; }
+.book-page__sub { font-style: italic; color: #7a6c55; }
+.book-page__hint { color: #7a6c55; line-height: 1.5; margin-top: auto; }
+.book-progress { display: flex; flex-direction: column; gap: 6px; font-weight: 800; font-size: 22px; color: #16294f; }
+.book-progress__bar { height: 10px; border-radius: 999px; background: #e2d6bb; overflow: hidden; }
+.book-progress__bar div { height: 100%; background: var(--accent); border-radius: inherit; transition: width 600ms ease 400ms; }
+.book-open__close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  background: none;
+  border: 0;
+  font-size: 28px;
+  color: #7a6c55;
+}
+
+.book-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 18px 12px;
+}
+.book-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.book-slot__art {
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+}
+.book-slot__art img { width: 100%; height: 100%; }
+/* Not collected yet: just the outline of the sticker's shape. */
+.book-slot:not(.is-collected) .book-slot__art img {
+  filter: brightness(0) invert(93%) sepia(14%) saturate(250%) hue-rotate(5deg)
+    drop-shadow(1.5px 0 0 #b3a27c) drop-shadow(-1.5px 0 0 #b3a27c) drop-shadow(0 1.5px 0 #b3a27c) drop-shadow(0 -1.5px 0 #b3a27c);
+  opacity: 0.9;
+}
+.book-slot.is-collected .book-slot__art img {
+  rotate: var(--rot);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+.book-slot__where { font-size: 12px; color: #9a8a6c; text-align: center; }
+.book-slot.is-collected .book-slot__where { color: #5d5040; font-weight: 600; }
+
+/* Just collected: the sticker drops in, gets pressed down, then shines. */
+.book-slot.is-fresh .book-slot__art { position: relative; }
+.book-slot.is-fresh .book-slot__art img {
+  animation: stick 900ms cubic-bezier(0.3, 0.7, 0.3, 1) 1150ms both;
+}
+.book-slot.is-fresh .book-slot__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  animation: shine 700ms ease 2050ms both;
+  pointer-events: none;
+}
+.book-slot.is-fresh::before {
+  content: "";
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  top: -9px;
+  left: 50%;
+  margin-left: -55px;
+  border: 3px solid var(--accent);
+  animation: ring 700ms ease-out 1850ms both;
+  pointer-events: none;
+}
+.book-slot { position: relative; }
+@keyframes stick {
+  0% { transform: translateY(-140px) scale(1.9) rotate(-25deg); opacity: 0; filter: drop-shadow(0 30px 18px rgba(0, 0, 0, 0.35)); }
+  35% { opacity: 1; }
+  65% { transform: translateY(0) scale(0.92) rotate(0deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
+  82% { transform: scale(1.05); }
+  100% { transform: scale(1); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25)); }
+}
+@keyframes shine {
+  from { background-position: 150% 0; opacity: 1; }
+  to { background-position: -50% 0; opacity: 0; }
+}
+@keyframes ring {
+  from { transform: scale(0.7); opacity: 0.9; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+
+@media (max-width: 640px) {
+  .book-open { flex-direction: column; height: min(640px, 100%); }
+  /* Pages stack on phones: no side-hinged cover, just the pages. */
+  .book-leaf { flex: 0 0 230px; animation: none !important; transform: none; }
+  .book-cover { display: none; }
+  .book-page--left { border-radius: 12px 12px 0 0; }
+  .book-page--right { border-radius: 0 0 12px 12px; }
+}
 
 /* ───────── inspect panel ───────── */
 .inspect {
   position: fixed;
+  z-index: 6; /* above the focus click-catcher */
+  cursor: zoom-out;
+  animation: inspect-in 450ms cubic-bezier(0.2, 0.9, 0.3, 1) 250ms both;
   right: 16px;
   top: 70px;
   width: min(360px, calc(100vw - 32px));
@@ -231,6 +612,7 @@ img { display: block; }
   gap: 8px;
   user-select: text;
 }
+@keyframes inspect-in { from { transform: translateX(40px); opacity: 0; } }
 .inspect h2 { font-size: 24px; }
 .inspect__year { color: var(--accent); font-weight: 800; }
 .inspect__tagline { color: var(--muted); font-style: italic; }
@@ -240,8 +622,7 @@ img { display: block; }
 .museum.is-editing .item:hover { outline: 2px dashed var(--select); }
 .museum.is-editing .item.is-selected { outline: 3px solid var(--select); }
 .museum.is-dragging .item,
-.museum.is-dragging .floor-assembly,
-.museum.is-dragging .nav-arrows { pointer-events: none !important; }
+.museum.is-dragging .floor-assembly { pointer-events: none !important; }
 .museum.is-dragging { cursor: grabbing; }
 
 .editor {
@@ -291,3 +672,6 @@ img { display: block; }
 .editor__list em { color: var(--muted); }
 .editor__danger { background: #5a1f1f !important; align-self: flex-start; }
 .editor__warn { color: #ffb347; }
+.editor__assets img { object-fit: contain; }
+.editor__none { display: grid; place-items: center; width: 40px; height: 40px; color: var(--muted); }
+.editor__check { flex-direction: row !important; align-items: center; gap: 6px !important; }

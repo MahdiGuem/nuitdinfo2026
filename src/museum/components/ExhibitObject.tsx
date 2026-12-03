@@ -3,25 +3,18 @@ import type { CSSProperties, PointerEvent } from "react";
 import { getExhibit } from "@/data/exhibits";
 import { useEditorStore } from "@/store/editorStore";
 import { useViewStore } from "@/store/viewStore";
-import type { Mount, MuseumObject } from "../types";
+import { findItem, useLayoutStore } from "@/store/layoutStore";
+import { PERSPECTIVE } from "../camera";
+import { focusFor } from "../focus";
+import { mountBase } from "../geometry";
+import { beginHold } from "../hold";
+import type { MuseumObject } from "../types";
 import { Box } from "./Box";
 
 interface Props {
   obj: MuseumObject;
   hidesSticker: boolean;
   accent: string;
-}
-
-/** Base dimensions for floor mounts, derived from the artifact size. */
-export function mountBase(mount: Mount, w: number): { w: number; d: number; h: number } | null {
-  switch (mount) {
-    case "table":
-      return { w: Math.max(w + 60, 180), d: 110, h: 85 };
-    case "pedestal":
-      return { w: w + 30, d: w + 30, h: 105 };
-    case "stand":
-      return { w: w + 20, d: 60, h: 8 };
-  }
 }
 
 function Artwork({ obj, accent }: { obj: MuseumObject; accent: string }) {
@@ -47,9 +40,18 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
       return;
     }
     const view = useViewStore.getState();
-    if (view.moving) return;
-    if (hidesSticker) view.toggleLift(obj.id);
-    view.inspect(obj.id);
+    if (view.moving || view.focus) return;
+    beginHold(
+      e,
+      // Hold: walk up to the exhibit and open its details card.
+      () => {
+        const layout = useLayoutStore.getState().layout;
+        const found = findItem(layout, obj.id);
+        if (found) useViewStore.getState().focusOn(obj.id, focusFor(layout, found.space, obj, PERSPECTIVE));
+      },
+      // Tap: turn the object aside if something is hidden behind it.
+      () => hidesSticker && useViewStore.getState().toggleLift(obj.id),
+    );
   };
 
   const cls = `item artwork ${selected ? "is-selected" : ""} ${hidesSticker && !editing ? "hides-sticker" : ""}`;
@@ -60,10 +62,10 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
       top: obj.y - obj.h / 2,
       width: obj.w,
       height: obj.h,
-      transform: `translateZ(4px) rotateZ(${obj.rot ?? 0}deg) ${lifted && !editing ? "rotateX(72deg)" : ""}`,
+      transform: `translateZ(4px) rotateZ(${obj.rot ?? 0}deg) ${lifted && !editing ? "rotateY(-75deg)" : ""}`,
     };
     return (
-      <div className={`${cls} artwork--wall`} style={style} onPointerDown={onPointerDown} data-item={obj.id}>
+      <div className={`${cls} artwork--wall ${obj.asset && obj.frame === false ? "artwork--cutout" : ""}`} style={style} onPointerDown={onPointerDown} data-item={obj.id}>
         <Artwork obj={obj} accent={accent} />
       </div>
     );

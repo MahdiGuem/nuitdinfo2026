@@ -4,18 +4,17 @@ import { EditorPanel } from "@/editor/EditorPanel";
 import { useEditorDrag } from "@/editor/useEditorDrag";
 import { useEditorStore } from "@/store/editorStore";
 import { useLayoutStore } from "@/store/layoutStore";
-import { MOVE_MS, useViewStore } from "@/store/viewStore";
+import { useSettingsStore } from "@/store/settingsStore";
+import { useViewStore } from "@/store/viewStore";
 import { Hud } from "./components/Hud";
 import { InspectPanel } from "./components/InspectPanel";
-import { NavArrows } from "./components/NavArrows";
 import { SpaceView } from "./components/SpaceView";
+import { StickerBook } from "./components/StickerBook";
+import { EYE_HEIGHT, PERSPECTIVE, PITCH } from "./camera";
+import { HoldRing } from "./components/HoldRing";
 import { isRoom } from "./types";
 import { buildNavGraph, hallNodeId } from "./waypoints";
 
-/** Camera constants. Perspective must match the stage's CSS perspective. */
-export const PERSPECTIVE = 800;
-export const EYE_HEIGHT = 165;
-export const PITCH = -10; // look slightly down so floor arrows are visible
 /** Rooms further than this many slots from the visitor are not rendered. */
 const RENDER_SLOT_RADIUS = 2;
 
@@ -24,8 +23,10 @@ export default function Scene() {
   const layout = useLayoutStore((s) => s.layout);
   const nodeId = useViewStore((s) => s.nodeId);
   const yaw = useViewStore((s) => s.yaw);
+  const focus = useViewStore((s) => s.focus);
   const editing = useEditorStore((s) => s.enabled);
   const dragging = useEditorStore((s) => s.draggingId !== null);
+  const moveMs = useSettingsStore((s) => (s.animateCamera ? s.moveMs : 0));
 
   const graph = useMemo(() => buildNavGraph(layout), [layout]);
 
@@ -48,21 +49,27 @@ export default function Scene() {
   const currentSlot = isRoom(spaceOf(layout, node.spaceId)) ? (spaceOf(layout, node.spaceId) as { slot: number }).slot : slotOfHall(node.id);
   const visibleRooms = layout.rooms.filter((r) => Math.abs(r.slot - currentSlot) <= RENDER_SLOT_RADIUS);
 
-  const camera = `translateZ(${PERSPECTIVE}px) rotateX(${PITCH}deg) rotateY(${-yaw}deg) translate3d(${-node.x}px, ${EYE_HEIGHT}px, ${-node.z}px)`;
+  // Standing at the node, or close-up on an exhibit (level gaze at its height).
+  // Same transform function list either way, so the CSS transition interpolates smoothly.
+  const cam = focus ? { x: focus.x, z: focus.z, eye: focus.eye, pitch: 0 } : { x: node.x, z: node.z, eye: EYE_HEIGHT, pitch: PITCH };
+  const camera = `translateZ(${PERSPECTIVE}px) rotateX(${cam.pitch}deg) rotateY(${-yaw}deg) translate3d(${-cam.x}px, ${cam.eye}px, ${-cam.z}px)`;
 
   return (
-    <div className={`museum ${editing ? "is-editing" : ""} ${dragging ? "is-dragging" : ""}`}>
+    <div className={`museum ${editing ? "is-editing" : ""} ${dragging ? "is-dragging" : ""} ${focus ? "is-focused" : ""}`}>
       <div className="stage" style={{ perspective: PERSPECTIVE }}>
-        <div className="world" style={{ transform: camera, transitionDuration: `${MOVE_MS}ms` }}>
+        <div className="world" style={{ transform: camera, transitionDuration: `${moveMs}ms` }}>
           <SpaceView layout={layout} space={layout.hallway} />
           {visibleRooms.map((r) => (
             <SpaceView key={r.id} layout={layout} space={r} />
           ))}
-          <NavArrows graph={graph} />
         </div>
       </div>
-      <Hud layout={layout} graph={graph} />
+      {/* While close-up: clicking anywhere walks back to the room viewpoint. */}
+      {focus && <div className="focus-catcher" onClick={() => useViewStore.getState().unfocus()} />}
+      <Hud graph={graph} />
+      <HoldRing />
       {editing ? <EditorPanel currentSpaceId={node.spaceId} /> : <InspectPanel />}
+      <StickerBook layout={layout} />
     </div>
   );
 }

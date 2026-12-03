@@ -1,82 +1,262 @@
 {
   "version": 1,
-  "door": { "w": 240, "h": 330 },
+  "door": {
+    "w": 240,
+    "h": 300
+  },
   "hallway": {
     "id": "hallway",
     "name": "Grand Hall",
-    "width": 520,
-    "height": 440,
-    "slotWidth": 760,
+    "width": 1000,
+    "height": 1000,
+    "slotWidth": 1500,
     "slots": 2,
-    "theme": { "wall": "#ece6da", "wallTrim": "#b9afa0", "floor": "#2a2d36", "ceiling": "#191b21", "accent": "#3a86ff" },
+    "theme": {
+      "wall": "#ece6da",
+      "wallTrim": "#b9afa0",
+      "floor": "#2a2d36",
+      "ceiling": "#191b21",
+      "accent": "#3a86ff"
+    },
     "objects": [],
     "stickers": [
-      { "id": "stk-hall-star", "asset": "/stickers/star.svg", "surface": "left", "x": 700, "y": 230, "size": 70, "rot": -8 }
+      {
+        "id": "stk-hall-star",
+        "asset": "/stickers/star.svg",
+        "surface": "left",
+        "x": 700,
+        "y": 230,
+        "size": 70,
+        "rot": -8
+      }
     ]
   },
   "rooms": [
     {
       "id": "y2006",
       "name": "2006 – 2015",
-      "years": [2006, 2015],
+      "years": [
+        2006,
+        2015
+      ],
       "side": "left",
       "slot": 0,
-      "size": { "w": 680, "d": 900, "h": 420 },
-      "theme": { "wall": "#e8e6e1", "wallTrim": "#a9a49a", "floor": "#2b2b2e", "accent": "#7a8597" },
+      "size": {
+        "w": 680,
+        "d": 900,
+        "h": 420
+      },
+      "theme": {
+        "wall": "#e8e6e1",
+        "wallTrim": "#a9a49a",
+        "floor": "#2b2b2e",
+        "accent": "#7a8597"
+      },
       "objects": [
-        { "id": "y2006-smartphone", "exhibit": "smartphone", "surface": "back", "x": 340, "y": 180, "w": 260, "h": 180 }
+        {
+          "id": "y2006-smartphone",
+          "exhibit": "smartphone",
+          "surface": "back",
+          "x": 340,
+          "y": 180,
+          "w": 260,
+          "h": 180
+        }
       ],
       "stickers": [
-        { "id": "stk-y2006-robot", "asset": "/stickers/robot.svg", "surface": "back", "x": 360, "y": 190, "size": 90, "rot": 6, "behind": "y2006-smartphone" }
+        {
+          "id": "stk-y2006-robot",
+          "asset": "/stickers/robot.svg",
+          "surface": "back",
+          "x": 360,
+          "y": 190,
+          "size": 90,
+          "rot": 6,
+          "behind": "y2006-smartphone"
+        }
       ]
     },
     {
       "id": "y2016",
       "name": "2016 – 2025",
-      "years": [2016, 2025],
+      "years": [
+        2016,
+        2025
+      ],
       "side": "right",
       "slot": 0,
-      "size": { "w": 680, "d": 900, "h": 420 },
-      "theme": { "wall": "#e3eef0", "wallTrim": "#8fb3ba", "floor": "#1f2a2e", "accent": "#2bb3a3" },
+      "size": {
+        "w": 680,
+        "d": 900,
+        "h": 420
+      },
+      "theme": {
+        "wall": "#e3eef0",
+        "wallTrim": "#8fb3ba",
+        "floor": "#1f2a2e",
+        "accent": "#2bb3a3"
+      },
       "objects": [
-        { "id": "y2016-mrna", "exhibit": "mrna-vaccines", "surface": "back", "x": 340, "y": 180, "w": 260, "h": 180 }
+        {
+          "id": "y2016-mrna",
+          "exhibit": "mrna-vaccines",
+          "surface": "back",
+          "x": 495,
+          "y": 187,
+          "w": 260,
+          "h": 180
+        },
+        {
+          "id": "obj-evqxn",
+          "exhibit": "mrna-vaccines",
+          "surface": "floor",
+          "x": 120,
+          "y": 52,
+          "w": 150,
+          "h": 155,
+          "mount": "table",
+          "asset": "/objects/test1.png",
+          "rot": 0
+        }
       ],
       "stickers": [
-        { "id": "stk-y2016-heart", "asset": "/stickers/heart.svg", "surface": "floor", "x": 180, "y": 300, "size": 80, "rot": 12 }
+        {
+          "id": "stk-y2016-heart",
+          "asset": "/stickers/heart.svg",
+          "surface": "back",
+          "x": 506,
+          "y": 187,
+          "size": 80,
+          "rot": 12,
+          "behind": "y2016-mrna"
+        }
       ]
     },
     {
       "id": "y2026",
       "name": "2026 – 2035",
-      "years": [2026, 2035],
+      "years": [
+        2026,
+        2035
+      ],
       "side": "left",
       "slot": 1,
-      "size": { "w": 700, "d": 960, "h": 440 },
-      "theme": { "wall": "#f3e9d2", "wallTrim": "#c8a96a", "floor": "#30291f", "accent": "#f2a900" },
+      "size": {
+        "w": 700,
+        "d": 960,
+        "h": 440
+      },
+      "theme": {
+        "wall": "#f3e9d2",
+        "wallTrim": "#c8a96a",
+        "floor": "#30291f",
+        "accent": "#f2a900"
+      },
       "objects": [
-        { "id": "y2026-translation", "exhibit": "live-translation", "surface": "back", "x": 350, "y": 190, "w": 260, "h": 180 },
-        { "id": "y2026-solar-paint", "exhibit": "solar-paint", "surface": "floor", "x": 210, "y": 340, "w": 140, "h": 110, "mount": "table" },
-        { "id": "y2026-crispr", "exhibit": "crispr-cure", "surface": "floor", "x": 500, "y": 320, "w": 90, "h": 150, "mount": "pedestal" },
-        { "id": "y2026-drones", "exhibit": "reforestation-drones", "surface": "left", "x": 480, "y": 200, "w": 240, "h": 170 }
+        {
+          "id": "y2026-translation",
+          "exhibit": "live-translation",
+          "surface": "back",
+          "x": 350,
+          "y": 190,
+          "w": 260,
+          "h": 180
+        },
+        {
+          "id": "y2026-solar-paint",
+          "exhibit": "solar-paint",
+          "surface": "floor",
+          "x": 210,
+          "y": 340,
+          "w": 140,
+          "h": 110,
+          "mount": "table"
+        },
+        {
+          "id": "y2026-crispr",
+          "exhibit": "crispr-cure",
+          "surface": "floor",
+          "x": 500,
+          "y": 320,
+          "w": 150,
+          "h": 155,
+          "mount": "pedestal",
+          "asset": "/objects/test1.png"
+        },
+        {
+          "id": "y2026-drones",
+          "exhibit": "reforestation-drones",
+          "surface": "left",
+          "x": 480,
+          "y": 200,
+          "w": 240,
+          "h": 170
+        }
       ],
       "stickers": [
-        { "id": "stk-y2026-sun", "asset": "/stickers/sun.svg", "surface": "back", "x": 340, "y": 200, "size": 90, "rot": 6, "behind": "y2026-translation" }
+        {
+          "id": "stk-y2026-sun",
+          "asset": "/stickers/sun.svg",
+          "surface": "back",
+          "x": 340,
+          "y": 200,
+          "size": 90,
+          "rot": 6,
+          "behind": "y2026-translation"
+        }
       ]
     },
     {
       "id": "y2036",
       "name": "2036 – 2046",
-      "years": [2036, 2046],
+      "years": [
+        2036,
+        2046
+      ],
       "side": "right",
       "slot": 1,
-      "size": { "w": 700, "d": 960, "h": 440 },
-      "theme": { "wall": "#e6e4f2", "wallTrim": "#9a93b8", "floor": "#22212f", "accent": "#8a5cf6" },
+      "size": {
+        "w": 700,
+        "d": 960,
+        "h": 440
+      },
+      "theme": {
+        "wall": "#e6e4f2",
+        "wallTrim": "#9a93b8",
+        "floor": "#22212f",
+        "accent": "#8a5cf6"
+      },
       "objects": [
-        { "id": "y2036-fusion", "exhibit": "fusion-grid", "surface": "back", "x": 350, "y": 190, "w": 260, "h": 180 },
-        { "id": "y2036-plastic", "exhibit": "plastic-eaters", "surface": "floor", "x": 350, "y": 460, "w": 220, "h": 220, "mount": "stand" }
+        {
+          "id": "y2036-fusion",
+          "exhibit": "fusion-grid",
+          "surface": "back",
+          "x": 350,
+          "y": 190,
+          "w": 260,
+          "h": 180
+        },
+        {
+          "id": "y2036-plastic",
+          "exhibit": "plastic-eaters",
+          "surface": "floor",
+          "x": 350,
+          "y": 460,
+          "w": 220,
+          "h": 220,
+          "mount": "stand"
+        }
       ],
       "stickers": [
-        { "id": "stk-y2036-leaf", "asset": "/stickers/leaf.svg", "surface": "right", "x": 520, "y": 240, "size": 80, "rot": -10 }
+        {
+          "id": "stk-y2036-leaf",
+          "asset": "/stickers/leaf.svg",
+          "surface": "right",
+          "x": 520,
+          "y": 240,
+          "size": 80,
+          "rot": -10
+        }
       ]
     }
   ]

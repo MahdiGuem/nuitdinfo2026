@@ -20,8 +20,10 @@ Move or resize a room and its contents follow it. See `src/museum/types.ts` for 
 | Place exhibits / stickers | Open **`http://localhost:3000/?edit=1`** (dev only). Drag items, use *Place sticker* to click-drop stickers on any wall or floor, then **Save**: it writes the JSON. Commit it. |
 | Hide a sticker behind a frame | In the editor, select the sticker → *hidden behind* → pick a wall object on the same surface. Clicking the frame lifts it. |
 | Add sticker art | Drop an SVG/PNG in `public/stickers/`; it shows up in the editor's picker. |
+| Use a picture as an exhibit | Drop a PNG/JPG in `public/objects/`. In the editor pick it under *Image* (when adding, or on a selected exhibit). Height follows the aspect ratio. Wall images: untick *picture frame* for cut-out PNGs. |
 
-Controls: click floor arrows or edge buttons to walk, ←/→ turn, ↑ walk forward, ↓ turn around, Esc closes the exhibit panel.
+Controls: the arrow pad at the bottom (or arrow keys): ↑ walk forward, ↓ step back, ←/→ turn. Faded arrows mean you can't go that way.
+Tap an exhibit to turn it (reveals what's hidden behind), press and hold to walk up to it and open its details; click anywhere to step back.
 
 ## Code map
 
@@ -32,7 +34,7 @@ src/museum/
   waypoints.ts    navigation graph derived from the layout
   unproject.ts    screen point → surface coords (used by the editor)
   Scene.tsx       camera + render
-  components/     Surface, SpaceView, ExhibitObject, StickerView, NavArrows, Hud, InspectPanel
+  components/     Surface, SpaceView, ExhibitObject, StickerView, Hud, InspectPanel, StickerBook, SettingsMenu
 src/editor/       ?edit=1 placement editor
 src/store/        zustand: layout (editable), view (camera/UI), collection (persisted), editor
 src/app/api/dev/  dev-only routes used by the editor (save layout, list stickers)

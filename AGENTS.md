@@ -12,6 +12,7 @@ generate a final visitor catalogue. Deployed on Vercel.
 | **Casse-site** (brick-breaker twist) | Separate mini-game. It can use page/DOM elements as bricks. |
 | **Description Produit Caméléon** (adaptive descriptions) | `src/museum/components/InspectPanel.tsx` + exhibit JSON (add description variants) |
 | **Faire revenir une mascotte d'antan** (helpful, non-annoying guide) | New HUD-level component. React to `useViewStore` (node, inspectedId). |
+| _Sticker book / final catalogue_ | `src/museum/components/StickerBook.tsx` (+ `collectionStore`) |
 | **IA qu'à demander** | Inspect panel / mascot ("ask about this exhibit") |
 | **Le pingouin prend la page !** (mini-game using DOM elements) | Separate mini-game over the page |
 
@@ -35,13 +36,19 @@ src/museum/types.ts           layout schema (read this first)
 src/museum/geometry.ts        pure math: space poses, surface transforms, door openings, wall pieces
 src/museum/waypoints.ts       nav graph DERIVED from layout (hallway slot nodes + room viewpoints)
 src/museum/unproject.ts       screen point → surface coords (ray/plane through the composed CSS matrix)
-src/museum/Scene.tsx          camera transform, room culling, mounts HUD/editor
-src/museum/components/        Surface, SpaceView, ExhibitObject, StickerView, Box, NavArrows, Hud, InspectPanel
+src/museum/Scene.tsx          camera transform (node view or exhibit close-up), room culling, mounts HUD/editor
+src/museum/camera.ts          PERSPECTIVE / EYE_HEIGHT / PITCH
+src/museum/focus.ts           close-up camera placement in front of an exhibit
+src/museum/hold.ts            press-and-hold gesture (tap = turn the object, hold = close-up + details card)
+src/museum/components/        Surface, SpaceView, ExhibitObject, StickerView, Box, Hud (arrow pad), InspectPanel,
+                              StickerBook, SettingsMenu, HoldRing
 src/editor/                   ?edit=1 placement editor (dev only)
-src/store/                    zustand: layoutStore (editable layout), viewStore (camera/UI),
+src/store/                    zustand: layoutStore (editable layout), viewStore (camera/UI), settingsStore (gear menu, persisted),
+                              bookStore (sticker book open/fresh sticker),
                               collectionStore (persisted to localStorage), editorStore
 src/app/api/dev/              dev-only routes: POST layout (writes the JSON), GET sticker assets
 public/stickers/              sticker art (auto-listed in the editor)
+public/objects/               exhibit pictures (`MuseumObject.asset`; transparent PNG cut-outs work best)
 ```
 
 ### Layout model (do not break these rules)
@@ -53,7 +60,8 @@ public/stickers/              sticker art (auto-listed in the editor)
 - **All placements are local to a surface**: `{ surface: back|front|left|right|floor, x, y }` in px (≈ cm).
   Never store world coordinates. Walls: origin top-left as seen from inside, y down. Floor: x right
   (seen from the door), y from back wall (0) to door (d).
-- Wall objects = framed planes. Floor objects use `mount: table | pedestal | stand`.
+- Wall objects = framed planes (`frame: false` for cut-out PNGs). Floor objects use `mount: table | pedestal | stand`.
+  `asset` shows a picture instead of the placeholder card. Keep `w/h` at the image aspect ratio.
 - `Sticker.behind = <wall object id>` hides a sticker behind a frame; clicking the frame lifts it.
 - Doors, waypoints and nav arrows are **generated**. Don't hand-author them. Extra standing points go in
   `room.viewpoints`.
@@ -66,7 +74,7 @@ public/stickers/              sticker art (auto-listed in the editor)
 - Yaw follows CSS `rotateY`: `rotateY(yaw)` maps forward (−z) to the facing direction; + turns left.
   `viewStore.yaw` is **unwrapped** (continuous) so transitions take the short way. Use `angleDelta`.
 - Camera = one transform on `.world`: `translateZ(P) rotateX(PITCH) rotateY(-yaw) translate3d(-x, EYE, -z)`.
-  `PERSPECTIVE` in `Scene.tsx` must match the stage CSS perspective.
+  `PERSPECTIVE` in `camera.ts` must match the stage CSS perspective.
 - Floor-local frame (children of the floor surface): X right, Y toward the door, **Z up**. See `Box.tsx`
   for building solids.
 
@@ -75,7 +83,7 @@ public/stickers/              sticker art (auto-listed in the editor)
 - **Never use `event.offsetX/offsetY` on 3D elements.** Chrome returns wrong values under `perspective`.
   Use `screenToElement()` / `pointOnSurface()` from `unproject.ts`.
 - Don't mix React `background` and `backgroundColor` in one style object (the colour gets wiped). Use one.
-- Coplanar or near-coplanar planes z-fight. Floor arrows are lifted 10px (`NavArrows.tsx`), items get a
+- Coplanar or near-coplanar planes z-fight. Items get a
   small `translateZ`.
 - Every 3D container needs `transform-style: preserve-3d`. Faces use `backface-visibility: hidden`
   (normals must point inward for room walls).

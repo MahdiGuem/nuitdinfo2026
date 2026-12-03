@@ -39,8 +39,13 @@ export interface MuseumObject {
   mount?: Mount;
   /** Floor objects: rotation around the vertical axis (deg). Wall objects: in-plane tilt (deg). */
   rot?: number;
-  /** Image in /public (png/svg). A styled placeholder is drawn when missing. */
+  /** Image in /public (usually /objects/*.png). A styled placeholder is drawn when missing. */
   asset?: string;
+  /**
+   * Wall objects only: draw a picture frame around the image (default true).
+   * Set false for cut-out PNGs (transparent background) so the object hangs on the wall by itself.
+   */
+  frame?: boolean;
 }
 
 /** A collectible sticker. */

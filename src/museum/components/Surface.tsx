@@ -79,6 +79,15 @@ export function Surface({ spaceId, surface, dims, theme, openings, children }: P
           style={{ left: o.x - o.w / 2, top: height - o.h, width: o.w, height: o.h, borderColor: "var(--accent)" }}
         />
       ))}
+      {openings?.map(
+        (o, i) =>
+          o.label && (
+            // Plaque beside the entrance (right of the frame), roughly at eye level.
+            <div key={`sign-${i}`} className="door-sign" style={{ left: o.x + o.w / 2 + 16, top: height - 175 }}>
+              {o.label}
+            </div>
+          ),
+      )}
       {children}
     </div>
   );

@@ -8,6 +8,40 @@ import { findItem, useLayoutStore } from "@/store/layoutStore";
 
 const BY_YEAR = Object.values(EXHIBITS).sort((a, b) => a.year - b.year);
 
+interface Assets {
+  stickers: string[];
+  objects: string[];
+}
+
+/** Height that keeps an image's aspect ratio at the given width. */
+function heightForWidth(src: string, w: number): Promise<number> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(Math.round((w * img.naturalHeight) / (img.naturalWidth || 1)));
+    img.onerror = () => resolve(w);
+    img.src = src;
+  });
+}
+
+/** PNG/WebP/SVG are usually cut-outs (transparent): hang them without a frame. Photos get a frame. */
+const defaultFrame = (src: string) => !/\.(png|webp|svg|gif|avif)$/i.test(src);
+
+function ImagePicker({ images, value, onChange }: { images: string[]; value?: string; onChange: (v?: string) => void }) {
+  return (
+    <div className="editor__assets">
+      <button className={!value ? "is-on" : ""} onClick={() => onChange(undefined)} title="No image (placeholder card)">
+        <span className="editor__none">none</span>
+      </button>
+      {images.map((a) => (
+        <button key={a} className={a === value ? "is-on" : ""} onClick={() => onChange(a)} title={a}>
+          <img src={a} alt="" />
+        </button>
+      ))}
+      {images.length === 0 && <span className="editor__hint">Drop PNGs in public/objects/</span>}
+    </div>
+  );
+}
+
 /** Rooms are eras: flag an exhibit whose year falls outside its room's range. */
 function EraWarning({ exhibitId, space }: { exhibitId: string; space: SpaceDef }) {
   const year = EXHIBITS[exhibitId]?.year;
@@ -29,15 +63,16 @@ export function EditorPanel({ currentSpaceId }: { currentSpaceId: string }) {
   const layout = useLayoutStore((s) => s.layout);
   const dirty = useLayoutStore((s) => s.dirty);
   const { tool, setTool, selectedId, select, stickerAsset, setStickerAsset } = useEditorStore();
-  const [assets, setAssets] = useState<string[]>([]);
+  const [assets, setAssets] = useState<Assets>({ stickers: [], objects: [] });
   const [status, setStatus] = useState("");
   const [newExhibit, setNewExhibit] = useState(BY_YEAR[0].id);
+  const [newImage, setNewImage] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     fetch("/api/dev/assets")
       .then((r) => r.json())
-      .then((d: { stickers: string[] }) => setAssets(d.stickers))
-      .catch(() => setAssets([]));
+      .then((d: Assets) => setAssets(d))
+      .catch(() => setAssets({ stickers: [], objects: [] }));
   }, []);
 
   const space = layout.hallway.id === currentSpaceId ? layout.hallway : layout.rooms.find((r) => r.id === currentSpaceId)!;
@@ -61,12 +96,16 @@ export function EditorPanel({ currentSpaceId }: { currentSpaceId: string }) {
     setStatus("JSON copied ✓");
   };
 
-  const addObject = (where: "wall" | "floor") => {
+  const addObject = async (where: "wall" | "floor") => {
     const dims = spaceDims(layout, space);
+    const w = where === "wall" ? 240 : 150;
+    // With an image, height follows the picture's aspect ratio.
+    const h = newImage ? await heightForWidth(newImage, w) : where === "wall" ? 170 : 110;
+    const image = newImage ? { asset: newImage, ...(where === "wall" ? { frame: defaultFrame(newImage) } : {}) } : {};
     const o: Omit<MuseumObject, "id"> =
       where === "wall"
-        ? { exhibit: newExhibit, surface: "back", x: Math.round(dims.w / 2), y: Math.round(dims.h * 0.45), w: 240, h: 170 }
-        : { exhibit: newExhibit, surface: "floor", x: Math.round(dims.w / 2), y: Math.round(dims.d / 2), w: 140, h: 110, mount: "table" };
+        ? { exhibit: newExhibit, surface: "back", x: Math.round(dims.w / 2), y: Math.round(dims.h * 0.45), w, h, ...image }
+        : { exhibit: newExhibit, surface: "floor", x: Math.round(dims.w / 2), y: Math.round(dims.d / 2), w, h, mount: "table", ...image };
     select(useLayoutStore.getState().addObject(space.id, o));
   };
 
@@ -96,7 +135,7 @@ export function EditorPanel({ currentSpaceId }: { currentSpaceId: string }) {
           <>
             <p className="editor__hint">Click any wall or floor to drop this sticker:</p>
             <div className="editor__assets">
-              {assets.map((a) => (
+              {assets.stickers.map((a) => (
                 <button key={a} className={a === stickerAsset ? "is-on" : ""} onClick={() => setStickerAsset(a)} title={a}>
                   <img src={a} alt="" />
                 </button>
@@ -119,10 +158,12 @@ export function EditorPanel({ currentSpaceId }: { currentSpaceId: string }) {
           <button onClick={() => addObject("wall")}>On wall</button>
           <button onClick={() => addObject("floor")}>On floor</button>
         </div>
+        <p className="editor__hint">Image (from public/objects):</p>
+        <ImagePicker images={assets.objects} value={newImage} onChange={setNewImage} />
       </section>
 
       {selected ? (
-        <ItemForm key={selected.item.id} found={selected} />
+        <ItemForm key={selected.item.id} found={selected} objectImages={assets.objects} />
       ) : (
         <p className="editor__hint">Select an item to edit it. Drag items to move them (even onto another wall or room).</p>
       )}
@@ -146,7 +187,7 @@ export function EditorPanel({ currentSpaceId }: { currentSpaceId: string }) {
   );
 }
 
-function ItemForm({ found }: { found: NonNullable<ReturnType<typeof findItem>> }) {
+function ItemForm({ found, objectImages }: { found: NonNullable<ReturnType<typeof findItem>>; objectImages: string[] }) {
   const { updateItem, removeItem } = useLayoutStore.getState();
   const { item, kind, space } = found;
   const num = (key: string, label = key) => (
@@ -178,9 +219,23 @@ function ItemForm({ found }: { found: NonNullable<ReturnType<typeof findItem>> }
       <div className="editor__grid">
         {num("x")}
         {num("y")}
-        {kind === "sticker" ? num("size") : (
+        {kind === "sticker" ? (
+          num("size")
+        ) : (
           <>
-            {num("w")}
+            <label>
+              w
+              <input
+                type="number"
+                value={(item as MuseumObject).w}
+                onChange={(e) => {
+                  // Images keep their aspect ratio when resized.
+                  const o = item as MuseumObject;
+                  const w = Number(e.target.value);
+                  updateItem(item.id, o.asset && o.w > 0 ? { w, h: Math.round((o.h * w) / o.w) } : { w });
+                }}
+              />
+            </label>
             {num("h")}
           </>
         )}
@@ -210,14 +265,30 @@ function ItemForm({ found }: { found: NonNullable<ReturnType<typeof findItem>> }
               </select>
             </label>
           )}
-          <label>
-            asset
-            <input
-              placeholder="/artifacts/foo.png (optional)"
-              value={(item as MuseumObject).asset ?? ""}
-              onChange={(e) => updateItem(item.id, { asset: e.target.value || undefined })}
-            />
-          </label>
+          <label>image</label>
+          <ImagePicker
+            images={objectImages}
+            value={(item as MuseumObject).asset}
+            onChange={async (asset) => {
+              const o = item as MuseumObject;
+              if (!asset) return updateItem(item.id, { asset: undefined, frame: undefined });
+              updateItem(item.id, {
+                asset,
+                h: await heightForWidth(asset, o.w),
+                ...(o.surface !== "floor" && o.frame === undefined ? { frame: defaultFrame(asset) } : {}),
+              });
+            }}
+          />
+          {item.surface !== "floor" && (item as MuseumObject).asset && (
+            <label className="editor__check">
+              <input
+                type="checkbox"
+                checked={(item as MuseumObject).frame !== false}
+                onChange={(e) => updateItem(item.id, { frame: e.target.checked })}
+              />
+              picture frame (off for cut-out PNGs)
+            </label>
+          )}
         </>
       )}
 

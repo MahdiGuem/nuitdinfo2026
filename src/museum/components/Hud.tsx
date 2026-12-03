@@ -1,31 +1,41 @@
 "use client";
-import { useEffect, useMemo } from "react";
-import { useCollectionStore } from "@/store/collectionStore";
-import { useEditorStore } from "@/store/editorStore";
+import { useEffect } from "react";
+import { useBookStore } from "@/store/bookStore";
 import { useViewStore } from "@/store/viewStore";
-import { allSpaces, angleDelta, yawTowards } from "../geometry";
-import type { Layout } from "../types";
+import { angleDelta, yawTowards } from "../geometry";
 import type { NavGraph, NavNode } from "../waypoints";
+import { SettingsMenu } from "./SettingsMenu";
 
-/** Links that are off-screen get a chip on the screen edge. */
-const IN_VIEW_DEG = 35;
+/** A link counts as "ahead"/"behind" within this angle of the facing direction. */
+const AHEAD_DEG = 50;
 
-export function Hud({ layout, graph }: { layout: Layout; graph: NavGraph }) {
+/** Where you can walk from here, relative to where you're looking. */
+function moves(node: NavNode | undefined, graph: NavGraph, yaw: number) {
+  const links = (node?.links ?? []).map((id) => ({ to: graph[id], rel: angleDelta(yaw, yawTowards(node!, graph[id])) }));
+  const ahead = links.filter((l) => Math.abs(l.rel) < AHEAD_DEG).sort((a, b) => Math.abs(a.rel) - Math.abs(b.rel))[0]?.to;
+  const behind = links.filter((l) => Math.abs(l.rel) > 180 - AHEAD_DEG).sort((a, b) => Math.abs(b.rel) - Math.abs(a.rel))[0]?.to;
+  return { ahead, behind };
+}
+
+const ARROW = "M50 8 L92 58 L68 58 L68 92 L32 92 L32 58 L8 58 Z";
+
+function PadButton({ dir, enabled, onClick, label }: { dir: "up" | "down" | "left" | "right"; enabled: boolean; onClick: () => void; label: string }) {
+  return (
+    <button className={`pad__btn pad__btn--${dir}`} disabled={!enabled} onClick={onClick} aria-label={label}>
+      <svg viewBox="0 0 100 100" aria-hidden>
+        <path d={ARROW} />
+      </svg>
+    </button>
+  );
+}
+
+export function Hud({ graph }: { graph: NavGraph }) {
   const nodeId = useViewStore((s) => s.nodeId);
   const yaw = useViewStore((s) => s.yaw);
-  const moving = useViewStore((s) => s.moving);
-  const turn = useViewStore((s) => s.turn);
-  const collected = useCollectionStore((s) => s.stickers);
-  const editing = useEditorStore((s) => s.enabled);
+  const focused = useViewStore((s) => s.focus !== null);
   const node = graph[nodeId];
-
-  const allStickers = useMemo(() => allSpaces(layout).flatMap((s) => s.stickers), [layout]);
-  const found = allStickers.filter((s) => collected.includes(s.id));
-
-  const links = (node?.links ?? []).map((id) => {
-    const to = graph[id];
-    return { to, rel: angleDelta(yaw, yawTowards(node, to)) };
-  });
+  const { ahead, behind } = moves(node, graph, yaw);
+  const v = useViewStore.getState;
 
   useKeyboard(node, graph);
 
@@ -35,51 +45,17 @@ export function Hud({ layout, graph }: { layout: Layout; graph: NavGraph }) {
         <strong>Museum of Humanity&apos;s Successes</strong>
         <span>2006 – 2046 · {node?.label}</span>
       </header>
+      <SettingsMenu />
 
-      <div className="hud__collection" title="Stickers found">
-        <div className="hud__stickers">
-          {found.map((s) => (
-            <img key={s.id} src={s.asset} alt="" />
-          ))}
+      {/* Arrow-key layout: forward on top; turn left, step back, turn right below. Always shown, faded when unavailable. */}
+      {/* The pad is tilted back in perspective so the arrows look like they lie on the floor. */}
+      <nav className={`pad ${focused ? "is-hidden" : ""}`} aria-label="Movement">
+        <div className="pad__floor">
+          <PadButton dir="up" label="Walk forward" enabled={!!ahead} onClick={() => ahead && v().goTo(node, ahead)} />
+          <PadButton dir="left" label="Turn left" enabled onClick={() => v().turn(90)} />
+          <PadButton dir="down" label="Go back" enabled={!!behind} onClick={() => behind && v().goTo(node, behind, v().yaw)} />
+          <PadButton dir="right" label="Turn right" enabled onClick={() => v().turn(-90)} />
         </div>
-        <span>
-          {found.length}/{allStickers.length}
-        </span>
-        {found.length > 0 && !editing && (
-          <button className="hud__reset" onClick={() => useCollectionStore.getState().reset()} title="Reset collection">
-            ↺
-          </button>
-        )}
-      </div>
-
-      {!moving &&
-        links
-          .filter((l) => Math.abs(l.rel) > IN_VIEW_DEG)
-          .map(({ to, rel }) => {
-            const where = Math.abs(rel) > 135 ? "behind" : rel > 0 ? "left" : "right";
-            return (
-              <button
-                key={to.id}
-                className={`hud__edge hud__edge--${where}`}
-                onClick={() => useViewStore.getState().goTo(node, to)}
-              >
-                {where === "left" ? "← " : where === "right" ? "" : "↓ "}
-                {to.label}
-                {where === "right" ? " →" : ""}
-              </button>
-            );
-          })}
-
-      <nav className="hud__turn">
-        <button onClick={() => turn(90)} aria-label="Turn left">
-          ⟲
-        </button>
-        <button onClick={() => turn(180)} aria-label="Turn around">
-          ⤾
-        </button>
-        <button onClick={() => turn(-90)} aria-label="Turn right">
-          ⟳
-        </button>
       </nav>
     </div>
   );
@@ -89,37 +65,29 @@ function useKeyboard(node: NavNode | undefined, graph: NavGraph) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!node || (e.target as HTMLElement)?.closest?.("input, textarea, select")) return;
+      if (useBookStore.getState().open) return; // the book handles its own keys
       const v = useViewStore.getState();
+      const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "q", "d", "w", "z", "s", "Escape"];
+      if (!keys.includes(e.key)) return;
+      e.preventDefault();
+      if (v.focus) return v.unfocus(); // any movement key leaves the close-up
+      const { ahead, behind } = moves(node, graph, v.yaw);
       switch (e.key) {
         case "ArrowLeft":
         case "a":
         case "q":
-          v.turn(90);
-          break;
+          return v.turn(90);
         case "ArrowRight":
         case "d":
-          v.turn(-90);
-          break;
-        case "ArrowDown":
-        case "s":
-          v.turn(180);
-          break;
+          return v.turn(-90);
         case "ArrowUp":
         case "w":
-        case "z": {
-          const best = node.links
-            .map((id) => ({ to: graph[id], rel: Math.abs(angleDelta(v.yaw, yawTowards(node, graph[id]))) }))
-            .sort((a, b) => a.rel - b.rel)[0];
-          if (best && best.rel < 50) v.goTo(node, best.to);
-          break;
-        }
-        case "Escape":
-          v.inspect(null);
-          break;
-        default:
-          return;
+        case "z":
+          return ahead && v.goTo(node, ahead);
+        case "ArrowDown":
+        case "s":
+          return behind && v.goTo(node, behind, v.yaw);
       }
-      e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

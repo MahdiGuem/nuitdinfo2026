@@ -1,5 +1,6 @@
 "use client";
 import { useState, type PointerEvent } from "react";
+import { useBookStore } from "@/store/bookStore";
 import { useCollectionStore } from "@/store/collectionStore";
 import { useEditorStore } from "@/store/editorStore";
 import { useViewStore } from "@/store/viewStore";
@@ -21,7 +22,10 @@ export function StickerView({ sticker }: { sticker: Sticker }) {
     }
     if (leaving || useViewStore.getState().moving) return;
     setLeaving(true);
-    setTimeout(() => useCollectionStore.getState().collect(sticker.id), 550);
+    setTimeout(() => {
+      useCollectionStore.getState().collect(sticker.id);
+      useBookStore.getState().show(sticker.id); // open the book and stick it in
+    }, 550);
   };
 
   const { size } = sticker;
