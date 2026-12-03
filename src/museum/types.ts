@@ -46,6 +46,8 @@ export interface MuseumObject {
    * Set false for cut-out PNGs (transparent background) so the object hangs on the wall by itself.
    */
   frame?: boolean;
+  /** Tapping the object starts this mini-game (the object is hidden while it runs). */
+  game?: "penguin";
 }
 
 /** A collectible sticker. */

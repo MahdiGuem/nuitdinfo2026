@@ -1,11 +1,17 @@
 "use client";
-import { PENGU_FINDS_TO_WIN, usePenguinStore } from "@/store/penguinStore";
+import { useCollectionStore } from "@/store/collectionStore";
+import { PENGU_FINDS_TO_WIN, PENGU_STICKER_ID, usePenguinStore } from "@/store/penguinStore";
 
-/** Starts the penguin mini-game; while playing it shows the score and stops the game. */
+/**
+ * Replays the penguin chase. Shown once the visitor has won it from the penguin exhibit
+ * (or while a chase runs: score + stop).
+ */
 export function PenguinButton() {
   const phase = usePenguinStore((s) => s.phase);
   const found = usePenguinStore((s) => s.found);
+  const unlocked = useCollectionStore((s) => s.stickers.includes(PENGU_STICKER_ID));
   const playing = phase !== "off";
+  if (!playing && !unlocked) return null;
   return (
     <button
       className={`pengu-btn ${playing ? "is-playing" : ""}`}

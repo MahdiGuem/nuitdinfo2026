@@ -4,10 +4,11 @@ import { getExhibit } from "@/data/exhibits";
 import { useEditorStore } from "@/store/editorStore";
 import { useViewStore } from "@/store/viewStore";
 import { closeUpShift } from "@/store/assistantStore";
+import { usePenguinStore } from "@/store/penguinStore";
 import { findItem, useLayoutStore } from "@/store/layoutStore";
 import { PERSPECTIVE } from "../camera";
 import { focusFor } from "../focus";
-import { mountBase } from "../geometry";
+import { floorToWorld, mountBase } from "../geometry";
 import { beginHold } from "../hold";
 import type { MuseumObject } from "../types";
 import { Box } from "./Box";
@@ -33,6 +34,8 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
   const editing = useEditorStore((s) => s.enabled);
   const selected = useEditorStore((s) => s.selectedId === obj.id);
   const lifted = useViewStore((s) => !!s.lifted[obj.id]);
+  // Mini-game objects (the penguin) leave their spot while their game runs.
+  const away = usePenguinStore((s) => obj.game === "penguin" && s.phase !== "off") && !editing;
 
   const onPointerDown = (e: PointerEvent) => {
     e.stopPropagation();
@@ -50,8 +53,11 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
         const found = findItem(layout, obj.id);
         if (found) useViewStore.getState().focusOn(obj.id, focusFor(layout, found.space, obj, PERSPECTIVE, closeUpShift()));
       },
-      // Tap: turn the object aside if something is hidden behind it.
-      () => hidesSticker && useViewStore.getState().toggleLift(obj.id),
+      // Tap: start the object's mini-game, or turn it aside if something is hidden behind it.
+      () => {
+        if (obj.game === "penguin") return startPenguinFrom(obj);
+        if (hidesSticker) useViewStore.getState().toggleLift(obj.id);
+      },
     );
   };
 
@@ -65,6 +71,7 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
       height: obj.h,
       transform: `translateZ(4px) rotateZ(${obj.rot ?? 0}deg) ${lifted && !editing ? "rotateY(-75deg)" : ""}`,
     };
+    if (away) return null;
     return (
       <div className={`${cls} artwork--wall ${obj.asset && obj.frame === false ? "artwork--cutout" : ""}`} style={style} onPointerDown={onPointerDown} data-item={obj.id}>
         <Artwork obj={obj} accent={accent} />
@@ -80,19 +87,32 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
       data-item={obj.id}
     >
       <Box w={base.w} d={base.d} h={base.h} top="#d9d2c4" side="#9b9283" className={selected ? "is-selected" : ""} />
-      <div
-        className={`${cls} artwork--upright`}
-        style={{
-          width: obj.w,
-          height: obj.h,
-          left: -obj.w / 2,
-          top: -obj.h,
-          transform: `translateZ(${base.h}px) rotateX(-90deg)`,
-        }}
-        onPointerDown={onPointerDown}
-      >
-        <Artwork obj={obj} accent={accent} />
-      </div>
+      {!away && (
+        <div
+          className={`${cls} artwork--upright`}
+          style={{
+            width: obj.w,
+            height: obj.h,
+            left: -obj.w / 2,
+            top: -obj.h,
+            transform: `translateZ(${base.h}px) rotateX(-90deg)`,
+          }}
+          onPointerDown={onPointerDown}
+        >
+          <Artwork obj={obj} accent={accent} />
+        </div>
+      )}
     </div>
   );
+}
+
+/** The penguin jumps off his stand: the chase starts from where the exhibit stands. */
+function startPenguinFrom(obj: MuseumObject) {
+  const st = usePenguinStore.getState();
+  if (st.phase !== "off") return;
+  const layout = useLayoutStore.getState().layout;
+  const found = findItem(layout, obj.id);
+  if (!found) return st.start();
+  const at = obj.surface === "floor" ? floorToWorld(layout, found.space, obj.x, obj.y) : null;
+  st.start(at ? { ...at, spaceId: found.space.id } : undefined);
 }

@@ -6,4 +6,4 @@ export interface RewardSticker {
   where: string;
 }
 
-export const REWARD_STICKERS: RewardSticker[] = [{ id: "reward-pengu", asset: "/pengu/front1.svg", where: "Penguin chase" }];
+export const REWARD_STICKERS: RewardSticker[] = [{ id: "reward-pengu", asset: "/stickers/logo_pengu.svg", where: "Penguin chase" }];

@@ -81,13 +81,19 @@ class Game {
   ) {
     ALL_SPRITES.forEach((s) => (new Image().src = s));
 
-    // Pop up a little in front of the visitor, then run off through a couple of rooms.
-    const v = useViewStore.getState();
-    const here = this.graph()[v.nodeId];
-    const a = (v.yaw * Math.PI) / 180;
-    this.pos = { x: (here?.x ?? 0) - Math.sin(a) * 260, z: (here?.z ?? 0) - Math.cos(a) * 260 };
-    this.spaceId = here?.spaceId ?? useLayoutStore.getState().layout.hallway.id;
-    say("A penguin escaped from the 2046 zoo! Find him 3 times to earn a sticker.", "showing");
+    // Jump off his exhibit stand (or pop up in front of the visitor), then run off through a couple of rooms.
+    const origin = usePenguinStore.getState().origin;
+    if (origin) {
+      this.pos = { x: origin.x, z: origin.z };
+      this.spaceId = origin.spaceId;
+    } else {
+      const v = useViewStore.getState();
+      const here = this.graph()[v.nodeId];
+      const a = (v.yaw * Math.PI) / 180;
+      this.pos = { x: (here?.x ?? 0) - Math.sin(a) * 260, z: (here?.z ?? 0) - Math.cos(a) * 260 };
+      this.spaceId = here?.spaceId ?? useLayoutStore.getState().layout.hallway.id;
+    }
+    say("Oh no! It escaped again. We have to catch it!", "showing");
     this.runToNewSpot(2);
     this.raf = requestAnimationFrame(this.tick);
   }
@@ -108,10 +114,17 @@ class Game {
       usePenguinStore.setState({ phase: "won" });
       this.mode = "party";
       this.body.classList.add("is-partying");
-      useCollectionStore.getState().collect(PENGU_STICKER_ID);
-      say("You caught him three times! He left you a sticker.", "presenting");
+      // The sticker is a one-time reward: replays just end the chase.
+      const firstWin = !useCollectionStore.getState().has(PENGU_STICKER_ID);
+      if (firstWin) useCollectionStore.getState().collect(PENGU_STICKER_ID);
+      say(
+        firstWin
+          ? "You caught him three times! He's back on his stand, and he left you a sticker."
+          : "Caught him again! Back to his stand he goes.",
+        "presenting",
+      );
       this.later(2200, () => {
-        useBookStore.getState().show(PENGU_STICKER_ID);
+        if (firstWin) useBookStore.getState().show(PENGU_STICKER_ID);
         usePenguinStore.getState().stop();
       });
       return;

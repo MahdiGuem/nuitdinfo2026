@@ -12,7 +12,9 @@ interface PenguinState {
   found: number;
   /** Space he is hiding in (for the guide's hint). */
   hidingIn: string | null;
-  start: () => void;
+  /** Where he jumps off from (the penguin exhibit), or null = in front of the visitor. */
+  origin: { x: number; z: number; spaceId: string } | null;
+  start: (origin?: { x: number; z: number; spaceId: string }) => void;
   stop: () => void;
 }
 
@@ -20,6 +22,7 @@ export const usePenguinStore = create<PenguinState>((set) => ({
   phase: "off",
   found: 0,
   hidingIn: null,
-  start: () => set({ phase: "running", found: 0, hidingIn: null }),
+  origin: null,
+  start: (origin) => set({ phase: "running", found: 0, hidingIn: null, origin: origin ?? null }),
   stop: () => set({ phase: "off", hidingIn: null }),
 }));

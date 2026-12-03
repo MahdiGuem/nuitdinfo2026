@@ -42,10 +42,6 @@ export function Hud({ graph }: { graph: NavGraph }) {
 
   return (
     <div className="hud">
-      <header className="hud__title">
-        <strong>Museum of Humanity&apos;s Successes</strong>
-        <span>2006 – 2046 · {node?.label}</span>
-      </header>
       <SettingsMenu />
       <PenguinButton />
 

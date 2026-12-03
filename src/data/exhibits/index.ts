@@ -2,6 +2,7 @@
  * Exhibit content registry. Layout objects reference these by `exhibit` id.
  * Add a new exhibit: create `<id>.json` here and add one import line below.
  */
+import blueRedPenguin from "./blue-red-penguin.json";
 import crisprCure from "./crispr-cure.json";
 import fusionGrid from "./fusion-grid.json";
 import liveTranslation from "./live-translation.json";
@@ -28,6 +29,7 @@ const list: Exhibit[] = [
   liveTranslation,
   plasticEaters,
   reforestationDrones,
+  blueRedPenguin,
 ];
 
 export const EXHIBITS: Record<string, Exhibit> = Object.fromEntries(list.map((e) => [e.id, e]));

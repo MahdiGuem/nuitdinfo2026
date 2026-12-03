@@ -145,16 +145,6 @@ img { display: block; }
 /* ───────── HUD ───────── */
 .hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; } /* above the inspect panel, below the book */
 .hud > * { pointer-events: auto; }
-.hud__title {
-  position: absolute;
-  left: 16px;
-  top: 14px;
-  display: flex;
-  flex-direction: column;
-  text-shadow: 0 1px 6px #000;
-  pointer-events: none;
-}
-.hud__title span { color: var(--muted); font-size: 14px; }
 
 /* Right-side HUD elements slide left when the editor panel is open. */
 .museum.is-editing .settings-gear,
