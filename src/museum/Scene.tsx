@@ -9,6 +9,7 @@ import { useSettingsStore } from "@/store/settingsStore";
 import { useViewStore } from "@/store/viewStore";
 import { Assistant } from "./components/Assistant";
 import { Hud } from "./components/Hud";
+import { Penguin } from "./components/Penguin";
 import { InspectPanel } from "./components/InspectPanel";
 import { SpaceView } from "./components/SpaceView";
 import { StickerBook } from "./components/StickerBook";
@@ -65,6 +66,7 @@ export default function Scene() {
           {visibleRooms.map((r) => (
             <SpaceView key={r.id} layout={layout} space={r} />
           ))}
+          {!editing && <Penguin graph={graph} />}
         </div>
       </div>
       {/* While close-up: clicking anywhere walks back to the room viewpoint. */}

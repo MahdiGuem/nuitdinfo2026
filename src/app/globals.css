@@ -883,3 +883,41 @@ img { display: block; }
   .assistant { width: 110px; height: 160px; }
   .assistant__bubble { left: 10px; bottom: 170px; width: calc(100vw - 36px); }
 }
+
+/* ───────── penguin mini-game ───────── */
+.pengu-btn {
+  position: absolute;
+  right: 68px;
+  top: 14px;
+  height: 42px;
+  min-width: 42px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 21px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition: border-color 150ms;
+}
+.pengu-btn img { width: 26px; height: 30px; object-fit: contain; }
+.pengu-btn:hover, .pengu-btn.is-playing { border-color: var(--accent); }
+.pengu-btn__score { font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.pengu-btn__stop { color: var(--muted); font-size: 18px; line-height: 1; }
+.museum.is-editing .pengu-btn { right: 428px; }
+
+/* The penguin itself: a billboard in the world, feet on the floor. */
+.pengu { position: absolute; left: 0; top: 0; }
+.pengu__body { position: absolute; transform-origin: 50% 100%; }
+.pengu__body img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; pointer-events: none; }
+.pengu.is-hiding .pengu__body { cursor: pointer; animation: pengu-peek 1.6s ease-in-out infinite; }
+@keyframes pengu-peek { 50% { transform: translateY(3px) rotate(-3deg); } }
+.pengu__body.is-jumping { animation: pengu-jump 650ms cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes pengu-jump {
+  0% { transform: scale(1.1, 0.85); }
+  35% { transform: translateY(-80px) scale(0.95, 1.08); }
+  70% { transform: translateY(0) scale(1.08, 0.9); }
+  100% { transform: none; }
+}
+.pengu__body.is-partying { animation: pengu-party 500ms ease-in-out infinite alternate; }
+@keyframes pengu-party { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-50px) rotate(8deg); } }

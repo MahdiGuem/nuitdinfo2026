@@ -2,18 +2,20 @@
 import { useEffect, useMemo, type CSSProperties } from "react";
 import { useBookStore } from "@/store/bookStore";
 import { useCollectionStore } from "@/store/collectionStore";
-import { isRoom, type Layout, type Sticker } from "../types";
+import { REWARD_STICKERS } from "@/data/rewards";
+import { isRoom, type Layout } from "../types";
 
 interface Entry {
-  sticker: Sticker;
+  sticker: { id: string; asset: string; rot?: number };
   where: string;
 }
 
-/** All stickers in visiting order: hallway first, then rooms by era. */
+/** All stickers in visiting order: hallway first, then rooms by era, then mini-game rewards. */
 function useEntries(layout: Layout): Entry[] {
   return useMemo(() => {
     const rooms = [...layout.rooms].sort((a, b) => (isRoom(a) && isRoom(b) ? a.years[0] - b.years[0] : 0));
-    return [layout.hallway, ...rooms].flatMap((space) => space.stickers.map((sticker) => ({ sticker, where: space.name })));
+    const placed = [layout.hallway, ...rooms].flatMap((space) => space.stickers.map((sticker) => ({ sticker, where: space.name })));
+    return [...placed, ...REWARD_STICKERS.map((r) => ({ sticker: r, where: r.where }))];
   }, [layout]);
 }
 
