@@ -24,6 +24,12 @@ export const MuseumCommandSchema = z.discriminatedUnion("kind", [
   }).strict(),
   z.object({ kind: z.literal("stop") }).strict(),
   z.object({ kind: z.literal("unfocus") }).strict(),
+  z.object({ kind: z.literal("break"), objectId: z.string().min(1).max(120) }).strict(),
+  z.object({ kind: z.literal("repair") }).strict(),
+  z.object({ kind: z.literal("break-mode"), active: z.boolean() }).strict(),
+  z.object({ kind: z.literal("release-penguin"), objectId: z.string().min(1).max(120).optional() }).strict(),
+  z.object({ kind: z.literal("catch-penguin") }).strict(),
+  z.object({ kind: z.literal("stop-penguin") }).strict(),
 ]);
 export type MuseumCommand = z.infer<typeof MuseumCommandSchema>;
 

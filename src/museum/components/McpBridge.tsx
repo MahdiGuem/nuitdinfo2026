@@ -18,12 +18,15 @@ import {
   type MuseumCommand,
 } from "@/mcp/commands";
 import { PERSPECTIVE } from "@/museum/camera";
+import { floorToWorld } from "@/museum/geometry";
 import { focusFor } from "@/museum/focus";
 import type { MuseumObject } from "@/museum/types";
 import { closeUpShift, useAssistantStore } from "@/store/assistantStore";
 import { useBookStore } from "@/store/bookStore";
+import { CRACKED, MOUNT_SMASHED, SMASHED, useBreakStore } from "@/store/breakStore";
 import { useCollectionStore } from "@/store/collectionStore";
 import { findItem, useLayoutStore } from "@/store/layoutStore";
+import { usePenguinStore } from "@/store/penguinStore";
 import { useViewStore } from "@/store/viewStore";
 import type { NavGraph } from "../waypoints";
 
@@ -109,6 +112,80 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
           return;
         case "unfocus":
           useViewStore.getState().unfocus();
+          return;
+        case "break": {
+          const found = findItem(layout, command.objectId);
+          if (!found || found.kind !== "object") return;
+          const object = found.item as MuseumObject;
+          if (object.game) {
+            say({ text: "Nope! The penguin exhibit is protected by a barrier." });
+            return;
+          }
+          const store = useBreakStore.getState();
+          const level = store.damage[command.objectId] ?? 0;
+          const max = object.surface === "floor" ? MOUNT_SMASHED : SMASHED;
+          const next = Math.min(level + 1, max);
+          if (next <= level) return;
+          store.damageTo(command.objectId, next);
+          say({
+            text:
+              next === CRACKED
+                ? "Crack! That exhibit will need repair."
+                : next === SMASHED
+                  ? "Smash! One of a kind… gone."
+                  : "Even the stand gave way.",
+          });
+          return;
+        }
+        case "repair": {
+          const store = useBreakStore.getState();
+          store.setActive(false);
+          store.repairAll();
+          say({ text: "All better — every exhibit is repaired." });
+          return;
+        }
+        case "break-mode":
+          useBreakStore.getState().setActive(command.active);
+          say({
+            text: command.active ? "Bat ready — click an exhibit yourself to hit it." : "Bat put away. The museum is safe again.",
+          });
+          return;
+        case "release-penguin": {
+          const penguin = usePenguinStore.getState();
+          if (penguin.phase !== "off") {
+            say({ text: "The penguin is already loose!" });
+            return;
+          }
+          let origin: { x: number; z: number; spaceId: string } | undefined;
+          if (command.objectId) {
+            const found = findItem(layout, command.objectId);
+            if (found?.kind === "object") {
+              const object = found.item as MuseumObject;
+              if (object.surface === "floor") {
+                origin = { ...floorToWorld(layout, found.space, object.x, object.y), spaceId: found.space.id };
+              }
+            }
+          }
+          penguin.start(origin);
+          say({ text: "I let the penguin out! Catch him before he finds a hiding spot." });
+          return;
+        }
+        case "catch-penguin": {
+          const penguin = usePenguinStore.getState();
+          if (penguin.phase === "off") {
+            say({ text: "There's no penguin chase running right now." });
+            return;
+          }
+          if (!penguin.hidingIn) {
+            say({ text: "He's still running — I'll catch him once he hides." });
+            return;
+          }
+          document.querySelector<HTMLElement>(".pengu")?.click();
+          return;
+        }
+        case "stop-penguin":
+          usePenguinStore.getState().stop();
+          say({ text: "That's enough — the penguin is back on his stand." });
           return;
       }
     },

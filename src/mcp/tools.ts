@@ -36,6 +36,7 @@ const ACT = {
   idempotentHint: false,
   openWorldHint: false,
 };
+const DESTRUCTIVE = { ...ACT, destructiveHint: true };
 
 const VisitorInput = z.object({
   visitor_id: VisitorIdSchema.describe("Copy this from the museum's Connect your AI chip"),
@@ -276,7 +277,91 @@ export function registerMuseumTools(server: McpServer): void {
     },
     async ({ visitor_id }) => queue({ kind: "stop" }, visitor_id),
   );
+
+  server.registerTool(
+    "museum_break_exhibit",
+    {
+      title: "Hit a museum exhibit with the bat",
+      description: description("museum_break_exhibit"),
+      inputSchema: VisitorInput.extend({
+        objectId: z.string().min(1).max(120).describe("A real layout object id; the penguin exhibit is protected"),
+        confirm: z.literal("BREAK").describe("Type BREAK exactly to confirm this reversible action"),
+      }),
+      annotations: DESTRUCTIVE,
+    },
+    async ({ visitor_id, objectId }) => {
+      const object = spaces.flatMap((space) => space.objects).find((item) => item.id === objectId);
+      if (!object) return fail(`No layout object has id "${objectId}". Use museum_get_context or museum_list_rooms to find real ids.`);
+      if (object.game) return fail(`The object "${objectId}" is protected by a barrier. The penguin cannot be broken.`);
+      return queue({ kind: "break", objectId }, visitor_id);
+    },
+  );
+
+  server.registerTool(
+    "museum_repair_museum",
+    {
+      title: "Repair all broken exhibits",
+      description: description("museum_repair_museum"),
+      inputSchema: VisitorInput,
+      annotations: ACT,
+    },
+    async ({ visitor_id }) => queue({ kind: "repair" }, visitor_id),
+  );
+
+  server.registerTool(
+    "museum_set_break_mode",
+    {
+      title: "Turn break mode on or off",
+      description: description("museum_set_break_mode"),
+      inputSchema: VisitorInput.extend({ active: z.boolean().describe("true to hold the bat, false to put it away") }),
+      annotations: ACT,
+    },
+    async ({ visitor_id, active }) => queue({ kind: "break-mode", active }, visitor_id),
+  );
+
+  server.registerTool(
+    "museum_release_penguin",
+    {
+      title: "Release the penguin",
+      description: description("museum_release_penguin"),
+      inputSchema: VisitorInput.extend({
+        objectId: z.string().min(1).max(120).optional().describe("Optional penguin game object id, e.g. y2026-pengu"),
+      }),
+      annotations: ACT,
+    },
+    async ({ visitor_id, objectId }) => {
+      if (objectId) {
+        const object = spaces.flatMap((space) => space.objects).find((item) => item.id === objectId);
+        if (!object || !object.game) {
+          return fail(`No penguin game object has id "${objectId ?? ""}". The penguin exhibit id is y2026-pengu.`);
+        }
+      }
+      return queue(objectId ? { kind: "release-penguin", objectId } : { kind: "release-penguin" }, visitor_id);
+    },
+  );
+
+  server.registerTool(
+    "museum_catch_penguin",
+    {
+      title: "Catch the penguin once",
+      description: description("museum_catch_penguin"),
+      inputSchema: VisitorInput,
+      annotations: ACT,
+    },
+    async ({ visitor_id }) => queue({ kind: "catch-penguin" }, visitor_id),
+  );
+
+  server.registerTool(
+    "museum_stop_penguin",
+    {
+      title: "End the penguin chase",
+      description: description("museum_stop_penguin"),
+      inputSchema: VisitorInput,
+      annotations: ACT,
+    },
+    async ({ visitor_id }) => queue({ kind: "stop-penguin" }, visitor_id),
+  );
 }
 
 /** Exposed for the in-site assistant so both surfaces keep identical tool names. */
-export const MUSEUM_TOOL_NAMES = MUSEUM_TOOLS.map((tool) => tool.name).concat("museum_guided_tour");
+export const MUSEUM_TOOL_NAMES = MUSEUM_TOOLS.map((tool) => tool.name);
