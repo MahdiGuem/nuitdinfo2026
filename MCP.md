@@ -49,7 +49,7 @@ The project config declares:
     "servers": {
       "museum": {
         "type": "remote",
-        "url": "http://localhost:3000/api/mcp",
+        "url": "http://127.0.0.1:3000/api/mcp",
         "oauth": false,
         "headers": { "Authorization": "Bearer {env:MCP_API_KEY}" },
         "codemode": false
@@ -61,6 +61,10 @@ The project config declares:
 
 For deployment, change `url` to `https://<your-vercel-app>/api/mcp`. Under Code Mode the tools
 are also reachable as `tools.museum.<tool>(...)`.
+
+OpenCode resolves `{env:MCP_API_KEY}` in its background service, so export the key **before**
+starting OpenCode. The config uses `127.0.0.1` rather than `localhost`: some OpenCode builds
+resolve `localhost` to IPv6 while Next dev binds IPv4.
 
 ### Claude Desktop / Claude web
 

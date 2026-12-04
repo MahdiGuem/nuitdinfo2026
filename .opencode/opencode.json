@@ -4,7 +4,7 @@
     "servers": {
       "museum": {
         "type": "remote",
-        "url": "http://localhost:3000/api/mcp",
+        "url": "http://127.0.0.1:3000/api/mcp",
         "oauth": false,
         "headers": {
           "Authorization": "Bearer {env:MCP_API_KEY}"
