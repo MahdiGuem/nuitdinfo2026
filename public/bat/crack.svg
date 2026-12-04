@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <!-- Crack overlay for a hit exhibit. -->
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 44 L30 30 L22 12 M46 44 L60 26 L66 6 M46 44 L72 50 L94 44 M46 44 L52 66 L44 84 L48 98 M46 44 L28 56 L8 62 M60 26 L74 22 M52 66 L66 76 M28 56 L24 74"
+          stroke="rgba(20,20,25,0.75)" stroke-width="1.6"/>
+    <path d="M46.6 43.4 L30.6 29.4 L22.6 11.4 M46.6 43.4 L60.6 25.4 L66.6 5.4 M46.6 43.4 L72.6 49.4 L94.6 43.4 M46.6 43.4 L52.6 65.4 L44.6 83.4"
+          stroke="rgba(255,255,255,0.7)" stroke-width="0.7"/>
+  </g>
+</svg>

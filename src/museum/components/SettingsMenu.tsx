@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { INTRUSION_LEVELS, useAssistantStore } from "@/store/assistantStore";
+import { useBreakStore } from "@/store/breakStore";
 import { useCollectionStore } from "@/store/collectionStore";
 import { MOVE_MS_MAX, MOVE_MS_MIN, useSettingsStore } from "@/store/settingsStore";
 
@@ -11,6 +12,7 @@ export function SettingsMenu() {
   const intrusion = useAssistantStore((s) => s.intrusion);
   const clippyMode = useAssistantStore((s) => s.clippyMode);
   const muted = useAssistantStore((s) => s.muted);
+  const broken = useBreakStore((s) => Object.keys(s.damage).length);
 
   useEffect(() => {
     if (!open) return;
@@ -76,7 +78,7 @@ export function SettingsMenu() {
 
             <section className="settings-group">
               <h3>Guide</h3>
-              <label className="settings-row" title="Silence: she stops speaking on her own and leaves the screen. Use the call-back tab to bring her back.">
+              <label className="settings-row" title="Silence: she stops speaking on her own and leaves the screen. Click the closed left hand to bring her back.">
                 <span>
                   <strong>Silence guide</strong>
                   <small>{muted ? "She is quiet and away." : "She can speak and react."}</small>
@@ -126,6 +128,19 @@ export function SettingsMenu() {
                   onChange={(e) => useAssistantStore.setState({ clippyMode: e.target.checked })}
                 />
               </label>
+            </section>
+
+            <section className="settings-group">
+              <h3>Museum</h3>
+              <div className="settings-row">
+                <span>
+                  <strong>Repair the museum</strong>
+                  <small>{broken ? `${broken} damaged object${broken > 1 ? "s" : ""}` : "Nothing is broken."}</small>
+                </span>
+                <button className="settings-action" disabled={!broken} onClick={() => useBreakStore.getState().repairAll()}>
+                  Fix everything
+                </button>
+              </div>
             </section>
 
             <section className="settings-group">

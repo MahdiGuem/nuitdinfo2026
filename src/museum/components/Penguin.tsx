@@ -9,6 +9,7 @@ import { useCollectionStore } from "@/store/collectionStore";
 import { useLayoutStore } from "@/store/layoutStore";
 import { PENGU_FINDS_TO_WIN, PENGU_STICKER_ID, usePenguinStore } from "@/store/penguinStore";
 import { useViewStore } from "@/store/viewStore";
+import { handGesture } from "./Hands";
 import type { NavGraph } from "../waypoints";
 
 const SPEED = 420; // px/s
@@ -107,6 +108,7 @@ class Game {
 
   click() {
     if (this.mode !== "hide") return;
+    handGesture("poke");
     const found = usePenguinStore.getState().found + 1;
     this.timers.forEach(clearTimeout);
     this.timers = [];

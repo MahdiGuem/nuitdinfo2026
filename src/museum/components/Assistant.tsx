@@ -13,13 +13,14 @@ import { allSpaces } from "@/museum/geometry";
 import type { MuseumObject } from "@/museum/types";
 import { useViewStore } from "@/store/viewStore";
 import type { NavGraph } from "../waypoints";
+import { LeftHand } from "./Hands";
 
 const TYPE_MS = 22;
 const a = useAssistantStore.getState;
 
 /**
  * Guide mascot (bottom-left). Click her for the orb menu; she presents exhibits in close-up
- * instead of the details card. Muted: she leaves the screen, a small tab calls her back.
+ * instead of the details card. Muted: she ducks into the left hand, which closes (click it to call her back).
  */
 export function Assistant({ graph }: { graph: NavGraph }) {
   const muted = useAssistantStore((s) => s.muted);
@@ -71,6 +72,8 @@ export function Assistant({ graph }: { graph: NavGraph }) {
 
   return (
     <div className="assistant-layer">
+      {/* She stands on the visitor's open left hand; muted, the hand closes (click the fist to call her back). */}
+      <LeftHand />
       {/* Clicking anywhere else folds the orbs back. */}
       {orbsOpen && <div className="assistant-catcher" onPointerDown={() => a().setOrbs(false)} />}
 
@@ -107,11 +110,6 @@ export function Assistant({ graph }: { graph: NavGraph }) {
         {bubble && !orbsOpen && <SpeechBubble key={lineId} bubble={bubble} shown={shown} typing={typing} thinking={thinking} skip={() => setShown(text.length)} />}
       </div>
 
-      <button className={`assistant-callback ${muted ? "is-visible" : ""}`} onClick={() => a().callBack()} aria-label="Call the guide back" tabIndex={muted ? 0 : -1}>
-        <svg viewBox="0 0 24 24" aria-hidden>
-          <path d={ICONS.chat} />
-        </svg>
-      </button>
     </div>
   );
 }

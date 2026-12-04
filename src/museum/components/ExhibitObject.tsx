@@ -5,6 +5,7 @@ import { useEditorStore } from "@/store/editorStore";
 import { useViewStore } from "@/store/viewStore";
 import { closeUpShift } from "@/store/assistantStore";
 import { usePenguinStore } from "@/store/penguinStore";
+import { CRACKED, MOUNT_SMASHED, SMASHED, useBreakStore } from "@/store/breakStore";
 import { findItem, useLayoutStore } from "@/store/layoutStore";
 import { PERSPECTIVE } from "../camera";
 import { focusFor } from "../focus";
@@ -36,6 +37,8 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
   const lifted = useViewStore((s) => !!s.lifted[obj.id]);
   // Mini-game objects (the penguin) leave their spot while their game runs.
   const away = usePenguinStore((s) => obj.game === "penguin" && s.phase !== "off") && !editing;
+  // Break mode damage (ignored in the editor).
+  const damage = useBreakStore((s) => (editing ? 0 : (s.damage[obj.id] ?? 0)));
 
   const onPointerDown = (e: PointerEvent) => {
     e.stopPropagation();
@@ -61,7 +64,7 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
     );
   };
 
-  const cls = `item artwork ${selected ? "is-selected" : ""} ${hidesSticker && !editing ? "hides-sticker" : ""}`;
+  const cls = `item artwork ${selected ? "is-selected" : ""} ${hidesSticker && !editing ? "hides-sticker" : ""} ${damage === CRACKED ? "is-cracked" : ""}`;
 
   if (obj.surface !== "floor") {
     const style: CSSProperties = {
@@ -71,7 +74,7 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
       height: obj.h,
       transform: `translateZ(4px) rotateZ(${obj.rot ?? 0}deg) ${lifted && !editing ? "rotateY(-75deg)" : ""}`,
     };
-    if (away) return null;
+    if (away || damage >= SMASHED) return null;
     return (
       <div className={`${cls} artwork--wall ${obj.asset && obj.frame === false ? "artwork--cutout" : ""}`} style={style} onPointerDown={onPointerDown} data-item={obj.id}>
         <Artwork obj={obj} accent={accent} />
@@ -86,8 +89,8 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
       style={{ left: obj.x, top: obj.y, transform: `rotateZ(${-(obj.rot ?? 0)}deg)` }}
       data-item={obj.id}
     >
-      <Box w={base.w} d={base.d} h={base.h} top="#d9d2c4" side="#9b9283" className={selected ? "is-selected" : ""} />
-      {!away && (
+      {damage < MOUNT_SMASHED && <Box w={base.w} d={base.d} h={base.h} top="#d9d2c4" side="#9b9283" className={selected ? "is-selected" : ""} />}
+      {!away && damage < SMASHED && (
         <div
           className={`${cls} artwork--upright`}
           style={{

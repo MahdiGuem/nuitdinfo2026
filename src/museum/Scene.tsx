@@ -3,11 +3,14 @@ import { useEffect, useMemo, useState } from "react";
 import { EditorPanel } from "@/editor/EditorPanel";
 import { useEditorDrag } from "@/editor/useEditorDrag";
 import { useAssistantStore } from "@/store/assistantStore";
+import { useBreakStore } from "@/store/breakStore";
 import { useEditorStore } from "@/store/editorStore";
 import { useLayoutStore } from "@/store/layoutStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useViewStore } from "@/store/viewStore";
 import { Assistant } from "./components/Assistant";
+import { BreakMode } from "./components/BreakMode";
+import { RightHand } from "./components/Hands";
 import { Hud } from "./components/Hud";
 import { Penguin } from "./components/Penguin";
 import { InspectPanel } from "./components/InspectPanel";
@@ -30,6 +33,7 @@ export default function Scene() {
   const editing = useEditorStore((s) => s.enabled);
   const dragging = useEditorStore((s) => s.draggingId !== null);
   const muted = useAssistantStore((s) => s.muted);
+  const breaking = useBreakStore((s) => s.active) && !editing;
   const moveMs = useSettingsStore((s) => (s.animateCamera ? s.moveMs : 0));
 
   const graph = useMemo(() => buildNavGraph(layout), [layout]);
@@ -59,7 +63,7 @@ export default function Scene() {
   const camera = `translateZ(${PERSPECTIVE}px) rotateX(${cam.pitch}deg) rotateY(${-yaw}deg) translate3d(${-cam.x}px, ${cam.eye}px, ${-cam.z}px)`;
 
   return (
-    <div className={`museum ${editing ? "is-editing" : ""} ${dragging ? "is-dragging" : ""} ${focus ? "is-focused" : ""}`}>
+    <div className={`museum ${editing ? "is-editing" : ""} ${dragging ? "is-dragging" : ""} ${focus ? "is-focused" : ""} ${breaking ? "is-breaking" : ""}`}>
       <div className="stage" style={{ perspective: PERSPECTIVE }}>
         <div className="world" style={{ transform: camera, transitionDuration: `${moveMs}ms` }}>
           <SpaceView layout={layout} space={layout.hallway} />
@@ -78,6 +82,8 @@ export default function Scene() {
         <>
           {muted && <InspectPanel />}
           <Assistant graph={graph} />
+          <BreakMode />
+          <RightHand />
         </>
       )}
       <StickerBook layout={layout} />

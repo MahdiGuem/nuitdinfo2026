@@ -4,6 +4,7 @@ import { useBookStore } from "@/store/bookStore";
 import { useViewStore } from "@/store/viewStore";
 import { angleDelta, yawTowards } from "../geometry";
 import type { NavGraph, NavNode } from "../waypoints";
+import { BreakButton } from "./BreakButton";
 import { PenguinButton } from "./PenguinButton";
 import { SettingsMenu } from "./SettingsMenu";
 
@@ -43,7 +44,10 @@ export function Hud({ graph }: { graph: NavGraph }) {
   return (
     <div className="hud">
       <SettingsMenu />
-      <PenguinButton />
+      <div className="hud__tools">
+        <PenguinButton />
+        <BreakButton />
+      </div>
 
       {/* Arrow-key layout: forward on top; turn left, step back, turn right below. Always shown, faded when unavailable. */}
       {/* The pad is tilted back in perspective so the arrows look like they lie on the floor. */}
