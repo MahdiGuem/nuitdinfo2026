@@ -34,6 +34,7 @@ export const MUSEUM_TOOLS: MuseumTool[] = [
   { name: "museum_list_rooms", description: "List the era rooms with their year ranges and which exhibitions they hold. Read-only.", kind: "read" },
   { name: "museum_get_context", description: "Read the visitor's current room, open exhibit and collection progress. Read-only.", kind: "read" },
   { name: "museum_plan_tour", description: "Build a step-by-step guided tour over real exhibitions (year range or explicit exhibit ids), including room visits and close-ups. Creates a tour plan; does not move the camera.", kind: "action" },
+  { name: "museum_guided_tour", description: "Start a guided tour in the visitor's browser: walk to real rooms and present real exhibits as close-ups. Requires the visitor id from the site's Connect your AI chip.", kind: "action" },
   { name: "museum_navigate_to_room", description: "Walk the visitor to the viewpoint of one real era room. Only valid for rooms in the current museum layout.", kind: "action" },
   { name: "museum_focus_exhibit", description: "Move the camera close to one real exhibition object and open its details card. Only valid for object ids in the layout.", kind: "action" },
   { name: "museum_unfocus", description: "Step back from a close-up to the room viewpoint.", kind: "action" },
