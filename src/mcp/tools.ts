@@ -46,6 +46,13 @@ function text(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
 }
 
+/** Smash mode unlocks with a full sticker book. The visitor's browser enforces it too; this answers early with the reason. */
+function smashLocked(visitorId: string): string | null {
+  const s = getVisitor(visitorId);
+  if (!s || s.stickerCount >= s.stickerTotal) return null;
+  return `Smash mode is locked: the visitor has found ${s.stickerCount}/${s.stickerTotal} stickers. It unlocks once they find every sticker.`;
+}
+
 function fail(message: string) {
   return { isError: true as const, content: [{ type: "text" as const, text: message }] };
 }
@@ -290,6 +297,8 @@ export function registerMuseumTools(server: McpServer): void {
       annotations: DESTRUCTIVE,
     },
     async ({ visitor_id, objectId }) => {
+      const locked = smashLocked(visitor_id);
+      if (locked) return fail(locked);
       const object = spaces.flatMap((space) => space.objects).find((item) => item.id === objectId);
       if (!object) return fail(`No layout object has id "${objectId}". Use museum_get_context or museum_list_rooms to find real ids.`);
       if (object.game) return fail(`The object "${objectId}" is protected by a barrier. The penguin cannot be broken.`);
@@ -316,7 +325,11 @@ export function registerMuseumTools(server: McpServer): void {
       inputSchema: VisitorInput.extend({ active: z.boolean().describe("true to hold the bat, false to put it away") }),
       annotations: ACT,
     },
-    async ({ visitor_id, active }) => queue({ kind: "break-mode", active }, visitor_id),
+    async ({ visitor_id, active }) => {
+      const locked = active ? smashLocked(visitor_id) : null;
+      if (locked) return fail(locked);
+      return queue({ kind: "break-mode", active }, visitor_id);
+    },
   );
 
   server.registerTool(

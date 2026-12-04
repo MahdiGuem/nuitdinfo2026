@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { buildTourPlan } from "@/ai/tourPlanner";
-import { listStickers } from "@/ai/museumCorpus";
+import { allStickerIds } from "@/data/rewards";
 import { endTour, exhibitBubble, startTour } from "@/assistant/actions";
 import { nearestNode, wait, walkTo } from "@/assistant/travel";
 import { applyBreak } from "@/break/apply";
@@ -58,14 +58,19 @@ function snapshot(graph: NavGraph) {
     nodeId: view.nodeId,
     roomId: spaceId && spaceId !== layout.hallway.id ? spaceId : null,
     inspectedId: view.inspectedId,
-    stickerCount: useCollectionStore.getState().stickers.length,
-    stickerTotal: listStickers(layout).length,
+    // Exact book progress (placed stickers + mini-game rewards); smash mode unlocks at total.
+    stickerCount: allStickerIds(layout).filter((id) => useCollectionStore.getState().has(id)).length,
+    stickerTotal: allStickerIds(layout).length,
     touring: Boolean(useAssistantStore.getState().tour),
     brokenCount: useBreakStore.getState().smashed,
     penguinPhase: usePenguinStore.getState().phase,
     penguinFound: usePenguinStore.getState().found,
   });
 }
+
+/** Smash mode is the reward for a full sticker book, for AI clients too (same rule as the bat button). */
+const smashUnlocked = (layout: Layout) => allStickerIds(layout).every((id) => useCollectionStore.getState().has(id));
+const SMASH_LOCKED = "Smash mode is locked. Find every sticker first!";
 
 const SETTLE_MS = 120;
 
@@ -156,6 +161,7 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
           useViewStore.getState().unfocus();
           return;
         case "break": {
+          if (!smashUnlocked(layout)) return say({ text: SMASH_LOCKED });
           const found = findItem(layout, command.objectId);
           if (!found || found.kind !== "object") return;
           const object = found.item as MuseumObject;
@@ -183,6 +189,8 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
           return;
         }
         case "break-mode":
+          if (command.active && !smashUnlocked(layout)) return say({ text: SMASH_LOCKED });
+          if (useBreakStore.getState().active === command.active) return; // already that way: nothing to announce
           useBreakStore.getState().setActive(command.active);
           say({
             text: command.active ? "Bat ready — click an exhibit yourself to hit it." : "Bat put away. The museum is safe again.",
