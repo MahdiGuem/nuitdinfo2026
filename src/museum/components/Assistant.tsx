@@ -1,8 +1,10 @@
 "use client";
+import { isBroken } from "@/break/targets";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { exhibitBubble, guidedTour, takeMeSomewhere, talk } from "@/assistant/actions";
 import { INTRUSION_LEVELS, useAssistantStore, type Bubble, type Pose } from "@/store/assistantStore";
 import { SCENARIOS, type Level, type ScenarioContext } from "@/assistant/lines";
+import { inCinematic, useDecathlonStore } from "@/store/decathlonStore";
 import { emitAssistantEvent, subscribeAssistantEvents, type AssistantEvent } from "@/assistant/events";
 import { startTour } from "@/assistant/actions";
 import { EXHIBITS } from "@/data/exhibits";
@@ -27,13 +29,13 @@ export function Assistant({ graph }: { graph: NavGraph }) {
   const muted = useAssistantStore((s) => s.muted);
   const clippyMode = useAssistantStore((s) => s.clippyMode);
   const orbsOpen = useAssistantStore((s) => s.orbsOpen);
+  const guideHidden = useDecathlonStore((s) => s.guideHidden);
   const bubble = useAssistantStore((s) => s.bubble);
   const thinking = useAssistantStore((s) => s.thinking);
   const lineId = useAssistantStore((s) => s.lineId);
   const [shown, setShown] = useState(0);
 
   usePresentExhibits();
-  useGreeting();
   useGuideEvents(graph);
 
   // Typewriter, unless the visitor asked for reduced motion: show the whole line instantly.
@@ -79,7 +81,7 @@ export function Assistant({ graph }: { graph: NavGraph }) {
       {/* Clicking anywhere else folds the orbs back. */}
       {orbsOpen && <div className="assistant-catcher" onPointerDown={() => a().setOrbs(false)} />}
 
-      <div className={`assistant ${muted ? "is-away" : ""} ${orbsOpen ? "is-menu" : ""}`} aria-hidden={muted}>
+      <div className={`assistant ${muted ? "is-away" : ""} ${guideHidden && !muted ? "is-ghost" : ""} ${orbsOpen ? "is-menu" : ""}`} aria-hidden={muted || guideHidden}>
         <button className="assistant__body" onClick={() => a().setOrbs(!orbsOpen)} aria-label="Your guide" tabIndex={muted ? -1 : 0}>
           <Hologram pose={pose} mood={thinking ? undefined : bubble?.mood} talking={typing} presenting={orbsOpen} />
         </button>
@@ -188,7 +190,7 @@ function useGuideEvents(graph: NavGraph) {
         return;
       }
       if (st.muted || useBookStore.getState().open) return;
-      if (st.tour) return;
+      if (st.tour || inCinematic()) return; // the Decathlon cinematic scripts her lines
       const level = INTRUSION_LEVELS.indexOf(st.clippyMode ? "talkative" : st.intrusion) as Level;
       const now = Date.now();
       const current = graph[useViewStore.getState().nodeId];
@@ -209,6 +211,7 @@ function useGuideEvents(graph: NavGraph) {
         exhibitTitle: info?.title,
         exhibitYear: info?.year,
         funFact: info?.funFact,
+        roomIntact: room ? roomStops(room).length > 0 : false,
         unseenTitle: firstUnseenExhibit(seen.current) ?? undefined,
         idleCount: event.type === "idle" ? event.count : undefined,
         actions: {
@@ -296,15 +299,18 @@ function roomExhibitInfo(spaceId: string, seen: Set<string>) {
   const space = allSpaces(layout).find((s) => s.id === spaceId);
   for (const object of space?.objects ?? []) {
     const ex = EXHIBITS[object.exhibit];
-    if (ex && !seen.has(ex.id)) return { title: ex.title, year: ex.year, funFact: ex.funFact };
+    if (ex && !seen.has(ex.id) && !isBroken(object.id)) return { title: ex.title, year: ex.year, funFact: ex.funFact };
   }
   return undefined;
 }
 
 /** First real exhibition the visitor has not opened yet, for grounded idle nudges. */
 function firstUnseenExhibit(seen: Set<string>): string | null {
+  const intact = new Set(
+    allSpaces(useLayoutStore.getState().layout).flatMap((s) => s.objects).filter((o) => !isBroken(o.id)).map((o) => o.exhibit),
+  );
   for (const ex of Object.values(EXHIBITS).sort((a, b) => a.year - b.year)) {
-    if (!seen.has(ex.id)) return `${ex.title} (${ex.year})`;
+    if (!seen.has(ex.id) && intact.has(ex.id)) return `${ex.title} (${ex.year})`;
   }
   return null;
 }
@@ -318,20 +324,11 @@ function roomStops(spaceId: string) {
   const stops: Array<{ objectId: string; line: string }> = [];
   for (const object of space.objects as MuseumObject[]) {
     const ex = EXHIBITS[object.exhibit];
-    if (!ex || seen.has(ex.id)) continue;
+    if (!ex || seen.has(ex.id) || isBroken(object.id)) continue;
     seen.add(ex.id);
     stops.push({ objectId: object.id, line: `${ex.title} (${ex.year}). ${ex.tagline} ${ex.description}`.trim() });
   }
   return stops;
-}
-
-function useGreeting() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if (!a().bubble) emitAssistantEvent({ type: "greeting" });
-    }, 900);
-    return () => clearTimeout(t);
-  }, []);
 }
 
 const ICONS = {

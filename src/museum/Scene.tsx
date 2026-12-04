@@ -1,15 +1,21 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { EditorPanel } from "@/editor/EditorPanel";
 import { useEditorDrag } from "@/editor/useEditorDrag";
 import { useAssistantStore } from "@/store/assistantStore";
 import { useBreakStore } from "@/store/breakStore";
+import { useCollectionStore } from "@/store/collectionStore";
+import { useDecathlonStore } from "@/store/decathlonStore";
 import { useEditorStore } from "@/store/editorStore";
 import { useLayoutStore } from "@/store/layoutStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useViewStore } from "@/store/viewStore";
 import { Assistant } from "./components/Assistant";
 import { BreakMode } from "./components/BreakMode";
+import { Decathlon } from "./components/decathlon/Decathlon";
+import { TitleScreen } from "./components/TitleScreen";
+import { EndScreen } from "./components/EndScreen";
+import { ROOM_ID } from "@/decathlon/cinematic";
 import { RightHand } from "./components/Hands";
 import { Hud } from "./components/Hud";
 import { Penguin } from "./components/Penguin";
@@ -19,6 +25,7 @@ import { SpaceView } from "./components/SpaceView";
 import { StickerBook } from "./components/StickerBook";
 import { EYE_HEIGHT, PERSPECTIVE, PITCH } from "./camera";
 import { HoldRing } from "./components/HoldRing";
+import { playLayout } from "./geometry";
 import { isRoom } from "./types";
 import { buildNavGraph, hallNodeId } from "./waypoints";
 
@@ -27,7 +34,8 @@ const RENDER_SLOT_RADIUS = 2;
 
 export default function Scene() {
   const [mounted, setMounted] = useState(false);
-  const layout = useLayoutStore((s) => s.layout);
+  const fullLayout = useLayoutStore((s) => s.layout);
+  const stickers = useCollectionStore((s) => s.stickers);
   const nodeId = useViewStore((s) => s.nodeId);
   const yaw = useViewStore((s) => s.yaw);
   const focus = useViewStore((s) => s.focus);
@@ -36,6 +44,19 @@ export default function Scene() {
   const muted = useAssistantStore((s) => s.muted);
   const breaking = useBreakStore((s) => s.active) && !editing;
   const moveMs = useSettingsStore((s) => (s.animateCamera ? s.moveMs : 0));
+  const textScale = useSettingsStore((s) => s.textScale);
+  const calm = useSettingsStore((s) => s.calm);
+  const cinematic = useDecathlonStore((s) => s.phase !== "off") && !editing;
+  const started = useDecathlonStore((s) => s.started) || editing;
+  // Until the spotlight finds the socks on the first visit, the Decathlon room is pitch black (even seen from the hall).
+  const roomDark = useDecathlonStore((s) => !s.seen && !s.spot) && !editing;
+
+  // Secret rooms join the museum once their sticker is collected (all of them in the editor).
+  const layout = useMemo(() => {
+    const play = playLayout(fullLayout, (id) => editing || stickers.includes(id));
+    if (!roomDark) return play;
+    return { ...play, rooms: play.rooms.map((r) => (r.id === ROOM_ID ? { ...r, theme: DARK_ROOM, objects: [] } : r)) };
+  }, [fullLayout, stickers, editing, roomDark]);
 
   const graph = useMemo(() => buildNavGraph(layout), [layout]);
 
@@ -64,7 +85,7 @@ export default function Scene() {
   const camera = `translateZ(${PERSPECTIVE}px) rotateX(${cam.pitch}deg) rotateY(${-yaw}deg) translate3d(${-cam.x}px, ${cam.eye}px, ${-cam.z}px)`;
 
   return (
-    <div className={`museum ${editing ? "is-editing" : ""} ${dragging ? "is-dragging" : ""} ${focus ? "is-focused" : ""} ${breaking ? "is-breaking" : ""}`}>
+    <div className={`museum ${editing ? "is-editing" : ""} ${dragging ? "is-dragging" : ""} ${focus ? "is-focused" : ""} ${breaking ? "is-breaking" : ""} ${cinematic ? "is-cinematic" : ""} ${started ? "" : "is-prestart"} ${calm ? "is-calm" : ""}`} style={{ "--text-scale": textScale } as CSSProperties}>
       <div className="stage" style={{ perspective: PERSPECTIVE }}>
         <div className="world" style={{ transform: camera, transitionDuration: `${moveMs}ms` }}>
           <SpaceView layout={layout} space={layout.hallway} />
@@ -84,14 +105,19 @@ export default function Scene() {
           {muted && <InspectPanel />}
           <Assistant graph={graph} />
           <BreakMode />
+          <Decathlon graph={graph} />
           <RightHand />
         </>
       )}
-      <StickerBook layout={layout} />
+      <StickerBook layout={fullLayout} />
       {!editing && <McpBridge graph={graph} />}
+      {!started && <TitleScreen />}
+      <EndScreen />
     </div>
   );
 }
+
+const DARK_ROOM = { wall: "#050507", wallTrim: "#08080c", floor: "#020203", ceiling: "#000000", accent: "#111111" };
 
 const spaceOf = (layout: ReturnType<typeof useLayoutStore.getState>["layout"], id: string) =>
   id === layout.hallway.id ? layout.hallway : layout.rooms.find((r) => r.id === id)!;

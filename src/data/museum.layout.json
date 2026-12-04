@@ -298,5 +298,56 @@
         }
       ]
     }
+  ],
+  "secretRooms": [
+    {
+      "id": "decathlon",
+      "name": "Decathlon",
+      "years": [
+        2036,
+        2036
+      ],
+      "side": "left",
+      "slot": 3,
+      "size": {
+        "w": 700,
+        "d": 1000,
+        "h": 440
+      },
+      "unlockedBy": "stk-y2036-dec",
+      "theme": {
+        "wall": "#e6e9f5",
+        "wallTrim": "#3643ba",
+        "floor": "#161a33",
+        "ceiling": "#0c0f22",
+        "accent": "#3643ba"
+      },
+      "objects": [
+        {
+          "id": "dec-socks",
+          "exhibit": "dec-socks",
+          "product": "socks",
+          "surface": "floor",
+          "x": 220,
+          "y": 470,
+          "w": 150,
+          "h": 119,
+          "mount": "pedestal"
+        },
+        {
+          "id": "dec-bike",
+          "exhibit": "dec-bike",
+          "product": "bike",
+          "surface": "floor",
+          "x": 470,
+          "y": 400,
+          "w": 300,
+          "h": 178,
+          "mount": "stand",
+          "asset": "/objects/bicycle.svg"
+        }
+      ],
+      "stickers": []
+    }
   ]
 }

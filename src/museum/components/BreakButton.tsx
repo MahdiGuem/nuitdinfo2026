@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { allStickerIds } from "@/data/rewards";
-import { useAssistantStore } from "@/store/assistantStore";
+import { playEnding } from "@/story/story";
 import { useBreakStore } from "@/store/breakStore";
 import { useCollectionStore } from "@/store/collectionStore";
 import { useLayoutStore } from "@/store/layoutStore";
@@ -14,16 +14,11 @@ export function BreakButton() {
   const collected = useCollectionStore((s) => s.stickers);
   const unlocked = allStickerIds(layout).every((id) => collected.includes(id));
 
-  // Announce the unlock when the last sticker goes in (not on page load); drop the bat if the collection is reset.
+  // Tell the ending when the last sticker goes in (not on page load); drop the bat if the collection is reset.
   const was = useRef(unlocked);
   useEffect(() => {
-    if (unlocked && !was.current) {
-      useAssistantStore.getState().say({
-        text: "You found every sticker! Smash mode unlocked: grab the bat at the top right.",
-        pose: "showing",
-        mood: "surprised",
-      });
-    }
+    // The last sticker: she remembers why she is here (story ending), then the bat appears.
+    if (unlocked && !was.current) void playEnding();
     if (!unlocked && useBreakStore.getState().active) useBreakStore.getState().setActive(false);
     was.current = unlocked;
   }, [unlocked]);

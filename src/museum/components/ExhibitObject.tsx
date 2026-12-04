@@ -13,6 +13,8 @@ import { floorToWorld, mountBase } from "../geometry";
 import { beginHold } from "../hold";
 import type { MuseumObject } from "../types";
 import { Box } from "./Box";
+import { BikeArt, SocksArt } from "./decathlon/SocksArt";
+import { presentProduct } from "@/decathlon/cinematic";
 
 interface Props {
   obj: MuseumObject;
@@ -22,6 +24,8 @@ interface Props {
 
 function Artwork({ obj, accent }: { obj: MuseumObject; accent: string }) {
   const ex = getExhibit(obj.exhibit);
+  if (obj.product === "socks") return <SocksArt className="artwork__img" />;
+  if (obj.product === "bike") return <BikeArt alt="GRVL AF gravel bike" />;
   if (obj.asset) return <img className="artwork__img" src={obj.asset} alt={ex?.title ?? obj.exhibit} draggable={false} />;
   return (
     <div className="artwork__placeholder" style={{ "--accent": accent } as CSSProperties}>
@@ -54,11 +58,13 @@ export function ExhibitObject({ obj, hidesSticker, accent }: Props) {
       () => {
         const layout = useLayoutStore.getState().layout;
         const found = findItem(layout, obj.id);
+        if (obj.product) return presentProduct(obj.product);
         if (found) useViewStore.getState().focusOn(obj.id, focusFor(layout, found.space, obj, PERSPECTIVE, closeUpShift()));
       },
       // Tap: start the object's mini-game, or turn it aside if something is hidden behind it.
       () => {
         if (obj.game === "penguin") return startPenguinFrom(obj);
+        if (obj.product) return presentProduct(obj.product);
         if (hidesSticker) useViewStore.getState().toggleLift(obj.id);
       },
     );

@@ -1,0 +1,243 @@
+{
+ "name": "Chaussettes de sport hautes rs 100",
+ "brand": "DECATHLON",
+ "catchline": "Cette chaussette de tennis Artengo à majorité coton , permet de débuter la pratique du tennis  en toute confiance, avec un produit adapté aux contraintes de ce sport.\nVendues en lot de 3 paires.",
+ "designedFor": "le joueur de tennis DEBUTANT souhaitant une chaussette confortable adaptée à sa pratique.",
+ "benefits": [
+  {
+   "label": "résistance au frottement",
+   "value": "Talon et pointe renforcés pour plus de résistance."
+  },
+  {
+   "label": "limitation des irritations",
+   "value": "Renforts bouclettes sur les zones de frottement. Confort du coton."
+  },
+  {
+   "label": "maintien du produit",
+   "value": "Chaussette formée pour épouser le pied. Bonne élasticité donnée par l'élasthanne"
+  }
+ ],
+ "features": [
+  {
+   "title": "La bouclette",
+   "text": "Au niveau  de la bouclette, le tissu est plus épais (plus de matière à cet endroit) ce qui vous procure plus de résistance et plus de confort.\nSur cette chaussette de sport Artengo, nous retrouvons de la bouclette sous le talon, sous les orteils et la plante des pieds."
+  }
+ ],
+ "guarantee": "1",
+ "labTests": "Avant d'être vendues, nos chaussettes de sport Artengo subissent des tests en laboratoire et sur le terrain.\nDes tests en laboratoires sont menés pour valider les éléments suivants : toxicologie, résistance aux UV, résistance à l’abrasion, vieillissement accéléré et la résistance aux lavages répétés.\nLes tests terrains sont menés afin de valider nos produits dans des conditions de jeu réelles.",
+ "care": [
+  "Laver avec un programme délicat.",
+  "Laver avant la première utilisation."
+ ],
+ "storage": null,
+ "usageRestriction": null,
+ "notice": null,
+ "co2": {
+  "endOfLife": 0.014,
+  "production": 0.0,
+  "total": 1.453,
+  "transport": 0.038,
+  "use": 0.442
+ },
+ "rating": {
+  "notation": 4.76,
+  "count": 6927
+ },
+ "url": "https://www.decathlon.fr/p/chaussettes-de-sport-hautes-rs-100-noir-lot-de-3/300219/c1m962376",
+ "models": [
+  {
+   "id": "962376",
+   "label": "Chaussettes de sport hautes rs 100 noir lot de 3",
+   "color": {
+    "label": "noir",
+    "hex": "#000000"
+   },
+   "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
+   "images": [
+    "https://contents.mediadecathlon.com/p1789916/k$72113458523d23bcc008f6c2f662d1d0/picture.jpg",
+    "https://contents.mediadecathlon.com/p1789917/k$1eb095420977406e495ee8aea94f603b/picture.jpg",
+    "https://contents.mediadecathlon.com/p1789915/k$598e6c5b86d172a6b7e01c184deea2dd/picture.jpg",
+    "https://contents.mediadecathlon.com/p1789910/k$b0caccfd12e9d74ddb780694922436da/picture.jpg",
+    "https://contents.mediadecathlon.com/p1789913/k$4391bc544ca3ff2386a7c1fafce1f2ef/picture.jpg",
+    "https://contents.mediadecathlon.com/p1789912/k$0d681640c7caea19e6801ae2a84bb948/picture.jpg"
+   ],
+   "sparePartsUrl": "https://www.decathlon.fr/p-a/chaussettes-de-sport-hautes-rs-100/_/N-0?mc=962376",
+   "url": "https://www.decathlon.fr/p/chaussettes-de-sport-hautes-rs-100-noir-lot-de-3/300219/c1m962376",
+   "leadTime": null,
+   "skus": [
+    {
+     "size": "35/38",
+     "price": 3,
+     "initialPrice": 5,
+     "qty": 3,
+     "available": false,
+     "stores": 0,
+     "weightKg": 0.112
+    },
+    {
+     "size": "39/42",
+     "price": 3,
+     "initialPrice": 5,
+     "qty": 3,
+     "available": false,
+     "stores": 0,
+     "weightKg": 0.12
+    },
+    {
+     "size": "43/46",
+     "price": 3,
+     "initialPrice": 5,
+     "qty": 3,
+     "available": false,
+     "stores": 0,
+     "weightKg": 0.138
+    }
+   ]
+  },
+  {
+   "id": "8488911",
+   "label": "Chaussettes de sport hautes rs 100  blanche lot de 3",
+   "color": {
+    "label": "blanc",
+    "hex": "#FFFFFF"
+   },
+   "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
+   "images": [
+    "https://contents.mediadecathlon.com/p2204947/k$ab29598d48ee60733e360fa1b3468413/picture.jpg",
+    "https://contents.mediadecathlon.com/p2222820/k$a33dd47667d44ceed22560f1c85f2ea5/picture.jpg",
+    "https://contents.mediadecathlon.com/p2222819/k$dcd3ad2733bd369c4f7b21023a1629b6/picture.jpg",
+    "https://contents.mediadecathlon.com/p2220460/k$6503892b2926cb9b5f970aed3a4e04b6/picture.jpg",
+    "https://contents.mediadecathlon.com/p2220459/k$69e91846c58fc39e5f8d8b671741cd83/picture.jpg",
+    "https://contents.mediadecathlon.com/p1339711/k$08d3d30394b3055ddbfd490073a41dad/picture.jpg"
+   ],
+   "sparePartsUrl": "https://www.decathlon.fr/p-a/chaussettes-de-sport-hautes-rs-100/_/N-0?mc=8488911",
+   "url": "https://www.decathlon.fr/p/chaussettes-de-sport-hautes-rs-100-blanche-lot-de-3/300219/c4m8488911",
+   "leadTime": null,
+   "skus": [
+    {
+     "size": "35/38",
+     "price": 3.79,
+     "initialPrice": 5,
+     "qty": 3,
+     "available": true,
+     "stores": 3,
+     "weightKg": 0.112
+    },
+    {
+     "size": "39/42",
+     "price": 3.79,
+     "initialPrice": 5,
+     "qty": 3,
+     "available": true,
+     "stores": 5,
+     "weightKg": 0.12
+    },
+    {
+     "size": "43/46",
+     "price": 3.79,
+     "initialPrice": 5,
+     "qty": 3,
+     "available": false,
+     "stores": 1,
+     "weightKg": 0.138
+    }
+   ]
+  },
+  {
+   "id": "8795952",
+   "label": "Chaussettes de sport hautes lot de 3, RS 100 blanc",
+   "color": {
+    "label": "blanc ultra",
+    "hex": "#F7F7FF"
+   },
+   "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
+   "images": [
+    "https://contents.mediadecathlon.com/p3061753/k$337c55202eef5213970d0dc3e895112f/picture.jpg",
+    "https://contents.mediadecathlon.com/p3061852/k$7c21bf222a216c6839ad5ac065030eeb/picture.jpg",
+    "https://contents.mediadecathlon.com/p3061770/k$038af16c7bf26be67714812be453b5c7/picture.jpg",
+    "https://contents.mediadecathlon.com/p3061802/k$023248fa542ebfbd0678f3adf4c30517/picture.jpg",
+    "https://contents.mediadecathlon.com/p3061862/k$07a78846c84880659338bed47befd3a5/picture.jpg"
+   ],
+   "sparePartsUrl": "https://www.decathlon.fr/p-a/chaussettes-de-sport-hautes-rs-100/_/N-0?mc=8795952",
+   "url": "https://www.decathlon.fr/p/chaussettes-de-sport-hautes-lot-de-3-rs-100-blanc/300219/c227m8795952",
+   "leadTime": "ud-0-48",
+   "skus": [
+    {
+     "size": "35/38",
+     "price": 3.99,
+     "initialPrice": 5,
+     "qty": 3,
+     "available": true,
+     "stores": 264,
+     "weightKg": 0.112
+    },
+    {
+     "size": "39/42",
+     "price": 3.99,
+     "initialPrice": 5,
+     "qty": 3,
+     "available": true,
+     "stores": 264,
+     "weightKg": 0.12
+    },
+    {
+     "size": "43/46",
+     "price": 3.99,
+     "initialPrice": 5,
+     "qty": 3,
+     "available": true,
+     "stores": 266,
+     "weightKg": 0.138
+    }
+   ]
+  },
+  {
+   "id": "8795951",
+   "label": "Chaussettes de sport hautes lot de 3, RS 100 noir",
+   "color": {
+    "label": "noir fumé",
+    "hex": "#2C2B2E"
+   },
+   "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
+   "images": [
+    "https://contents.mediadecathlon.com/p3061813/k$7a76e90bdc221cbf07d7ff142c671258/picture.jpg",
+    "https://contents.mediadecathlon.com/p3061887/k$bfe72e902f8593a206c497919e289ce5/picture.jpg",
+    "https://contents.mediadecathlon.com/p3061809/k$04d8a68b7bcbf2365779a9ed5a5ee4f6/picture.jpg",
+    "https://contents.mediadecathlon.com/p3061875/k$ad500a75bd627d3f186d55f5544e8529/picture.jpg",
+    "https://contents.mediadecathlon.com/p3061757/k$af295223c52d5903e661189712e201d4/picture.jpg"
+   ],
+   "sparePartsUrl": "https://www.decathlon.fr/p-a/chaussettes-de-sport-hautes-rs-100/_/N-0?mc=8795951",
+   "url": "https://www.decathlon.fr/p/chaussettes-de-sport-hautes-lot-de-3-rs-100-noir/300219/c382m8795951",
+   "leadTime": "ud-0-48",
+   "skus": [
+    {
+     "size": "35/38",
+     "price": 3.99,
+     "initialPrice": 4,
+     "qty": 3,
+     "available": true,
+     "stores": 8,
+     "weightKg": 0.112
+    },
+    {
+     "size": "39/42",
+     "price": 3.99,
+     "initialPrice": 4,
+     "qty": 3,
+     "available": true,
+     "stores": 6,
+     "weightKg": 0.12
+    },
+    {
+     "size": "43/46",
+     "price": 3.99,
+     "initialPrice": 4,
+     "qty": 3,
+     "available": true,
+     "stores": 10,
+     "weightKg": 0.138
+    }
+   ]
+  }
+ ]
+}

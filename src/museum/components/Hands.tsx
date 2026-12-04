@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useAssistantStore } from "@/store/assistantStore";
+import { useDecathlonStore } from "@/store/decathlonStore";
 import { useBreakStore } from "@/store/breakStore";
 import { usePenguinStore } from "@/store/penguinStore";
 
@@ -23,9 +24,10 @@ export const handGesture = (g: HandGesture) => window.dispatchEvent(new CustomEv
  */
 export function LeftHand() {
   const muted = useAssistantStore((s) => s.muted);
+  const down = useDecathlonStore((s) => s.handDown);
   return (
     <button
-      className={`left-hand ${muted ? "is-closed" : ""}`}
+      className={`left-hand ${muted ? "is-closed" : ""} ${down ? "is-down" : ""}`}
       onClick={() => muted && useAssistantStore.getState().callBack()}
       tabIndex={muted ? 0 : -1}
       aria-label={muted ? "Call the guide back" : undefined}

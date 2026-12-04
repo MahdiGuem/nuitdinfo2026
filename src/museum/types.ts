@@ -48,6 +48,8 @@ export interface MuseumObject {
   frame?: boolean;
   /** Tapping the object starts this mini-game (the object is hidden while it runs). */
   game?: "penguin";
+  /** Decathlon product shown with its own art and hologram panel instead of an exhibit card. */
+  product?: "socks" | "bike";
 }
 
 /** A collectible sticker. */
@@ -97,6 +99,8 @@ export interface RoomDef extends SpaceBase {
   /** w = along the hallway (≤ slotWidth), d = depth away from the hallway, h = height. */
   size: { w: number; d: number; h: number };
   viewpoints?: Viewpoint[];
+  /** Secret rooms only: the sticker id that reveals the room. */
+  unlockedBy?: string;
 }
 
 export type SpaceDef = HallwayDef | RoomDef;
@@ -106,6 +110,11 @@ export interface Layout {
   door: { w: number; h: number };
   hallway: HallwayDef;
   rooms: RoomDef[];
+  /**
+   * Rooms hidden until the visitor collects their `unlockedBy` sticker. They are left out of tours, MCP and the
+   * sticker book; `playLayout` merges the unlocked ones into `rooms` (and stretches the hallway) for the scene.
+   */
+  secretRooms?: RoomDef[];
 }
 
 export const isRoom = (s: SpaceDef): s is RoomDef => "slot" in s;

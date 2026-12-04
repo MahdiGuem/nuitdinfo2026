@@ -3,6 +3,7 @@
  * The AI (when configured) only PARSES the visitor's request into an intent;
  * every stop comes from the layout + exhibit JSON. No invented facts or ids.
  */
+import { isBroken } from "@/break/targets";
 import { EXHIBITS, getExhibit, type Exhibit } from "@/data/exhibits";
 import { allSpaces } from "@/museum/geometry";
 import type { Layout, MuseumObject, RoomDef } from "@/museum/types";
@@ -87,5 +88,5 @@ export function buildTourPlan(intent: TourIntent, layout: Layout): TourPlan {
 
 function firstObjectForExhibit(layout: Layout, room: RoomDef, exhibitId: string): MuseumObject | undefined {
   const space = allSpaces(layout).find((s) => s.id === room.id);
-  return space?.objects.find((o) => o.exhibit === exhibitId);
+  return space?.objects.find((o) => o.exhibit === exhibitId && !isBroken(o.id));
 }

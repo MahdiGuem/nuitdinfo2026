@@ -16,7 +16,7 @@ export function InspectPanel() {
   const layout = useLayoutStore((s) => s.layout);
   if (!id || !focused) return null;
   const found = findItem(layout, id);
-  if (!found || found.kind !== "object") return null;
+  if (!found || found.kind !== "object" || (found.item as MuseumObject).product) return null; // products have their own panel
   const ex = getExhibit((found.item as MuseumObject).exhibit);
 
   const onClick = (e: MouseEvent) => {

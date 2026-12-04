@@ -29,6 +29,7 @@ import { useBookStore } from "@/store/bookStore";
 import { useBreakStore } from "@/store/breakStore";
 import { useCollectionStore } from "@/store/collectionStore";
 import { findItem, useLayoutStore } from "@/store/layoutStore";
+import { isProtected, protectedLine } from "@/break/targets";
 import { usePenguinStore } from "@/store/penguinStore";
 import { cameraMs } from "@/store/settingsStore";
 import { useViewStore } from "@/store/viewStore";
@@ -165,8 +166,8 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
           const found = findItem(layout, command.objectId);
           if (!found || found.kind !== "object") return;
           const object = found.item as MuseumObject;
-          if (object.game) {
-            say({ text: "Nope! The penguin exhibit is protected by a barrier." });
+          if (isProtected(object)) {
+            say({ text: protectedLine(object) });
             return;
           }
           // Reveal the target in its room first, then hit it like a player swing.
@@ -293,6 +294,16 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
     };
   }, [apply, graph]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+      e.stopPropagation();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
+
   const copy = async (value: string, what: string) => {
     try {
       await navigator.clipboard.writeText(value);
@@ -304,34 +315,62 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
 
   return (
     <div className="mcp">
+      <button
+        className="mcp__chip"
+        onClick={() => setOpen(true)}
+        aria-expanded={open}
+        aria-label="MCP"
+        title="MCP"
+      >
+        MCP
+      </button>
       {open && (
-        <div className="mcp__panel">
-          <strong>Let an AI drive your visit</strong>
-          <p>Connect your MCP client, then paste this visitor id when a tool asks for it.</p>
-          <div className="mcp__row">
-            <code>{visitor || "…"}</code>
-            <button onClick={() => void copy(visitor, "id")} aria-label="Copy visitor id">
-              {copied === "id" ? "Copied" : "Copy"}
-            </button>
-          </div>
-          <p>Try asking:</p>
-          <div className="mcp__row">
-            <code className="mcp__prompt">{DEMO_PROMPT}</code>
-            <button onClick={() => void copy(DEMO_PROMPT, "prompt")} aria-label="Copy demo prompt">
-              {copied === "prompt" ? "Copied" : "Copy"}
-            </button>
+        <div className="settings-screen" role="dialog" aria-label="MCP" onClick={() => setOpen(false)}>
+          <div className="settings-screen__inner" onClick={(e) => e.stopPropagation()}>
+            <header className="settings-screen__head">
+              <h2>MCP</h2>
+              <button className="settings-screen__close" onClick={() => setOpen(false)} aria-label="Close">
+                ×
+              </button>
+            </header>
+
+            <section className="settings-group">
+              <h3>Your visitor id</h3>
+              <div className="settings-row">
+                <span>
+                  <strong className="mcp__code">{visitor || "…"}</strong>
+                  <small>Connect your MCP client, then paste this id when a tool asks for it.</small>
+                </span>
+                <button className="settings-action" onClick={() => void copy(visitor, "id")} disabled={!visitor}>
+                  {copied === "id" ? "Copied" : "Copy"}
+                </button>
+              </div>
+            </section>
+
+            <section className="settings-group">
+              <h3>Try asking</h3>
+              <div className="settings-row">
+                <span>
+                  <small className="mcp__prompt">{DEMO_PROMPT}</small>
+                </span>
+                <button className="settings-action" onClick={() => void copy(DEMO_PROMPT, "prompt")}>
+                  {copied === "prompt" ? "Copied" : "Copy"}
+                </button>
+              </div>
+            </section>
+
+            <section className="settings-group">
+              <h3>What it can do</h3>
+              <div className="settings-row">
+                <span>
+                  <strong>Drive your visit</strong>
+                  <small>Walk you to a room, open an exhibit, find the stickers. You see every move, and the guide says what is happening.</small>
+                </span>
+              </div>
+            </section>
           </div>
         </div>
       )}
-      <button
-        className="mcp__chip"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        aria-label="Connect your AI"
-        title="Connect your AI"
-      >
-        AI
-      </button>
     </div>
   );
 }

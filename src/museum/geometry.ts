@@ -143,7 +143,19 @@ export function wallPieces(width: number, height: number, openings: Opening[] = 
 }
 
 export function allSpaces(layout: Layout): SpaceDef[] {
-  return [layout.hallway, ...layout.rooms];
+  const secret = (layout.secretRooms ?? []).filter((r) => !layout.rooms.includes(r));
+  return [layout.hallway, ...layout.rooms, ...secret];
+}
+
+/**
+ * The layout the visitor walks through: secret rooms whose sticker is collected (or all of them, for the editor)
+ * join the regular rooms, and the hallway grows to reach them.
+ */
+export function playLayout(layout: Layout, unlocked: (stickerId: string) => boolean): Layout {
+  const open = (layout.secretRooms ?? []).filter((r) => !r.unlockedBy || unlocked(r.unlockedBy));
+  if (!open.length) return layout;
+  const slots = Math.max(layout.hallway.slots, ...open.map((r) => r.slot + 1));
+  return { ...layout, hallway: { ...layout.hallway, slots }, rooms: [...layout.rooms, ...open] };
 }
 
 /** Shortest signed angle difference (deg) in [-180, 180). */

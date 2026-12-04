@@ -8,6 +8,7 @@ import type { MuseumObject } from "@/museum/types";
 import { useAssistantStore, type Mood } from "@/store/assistantStore";
 import { CRACKED, MOUNT_SMASHED, SMASHED, useBreakStore } from "@/store/breakStore";
 import { sfx } from "./sfx";
+import { isProtected, protectedLine } from "./targets";
 import { shake, crumble, shatter } from "./shatter";
 
 /** The guide's reactions, by number of objects smashed. */
@@ -42,8 +43,8 @@ export function applyBreak(objectId: string, barrierSaid: { current: number } = 
   const stage = document.querySelector<HTMLElement>(".stage");
   const art = obj.surface === "floor" ? holder.querySelector<HTMLElement>(".artwork:not(.debris)") : holder;
 
-  // The penguin is protected by a barrier.
-  if (obj.game) {
+  // The penguin and the Decathlon products are protected by a barrier.
+  if (isProtected(obj)) {
     sfx.barrier();
     if (art) {
       art.classList.remove("is-shielded");
@@ -52,7 +53,7 @@ export function applyBreak(objectId: string, barrierSaid: { current: number } = 
     }
     if (Date.now() - barrierSaid.current > 5000) {
       barrierSaid.current = Date.now();
-      useAssistantStore.getState().say({ text: "Nope! The penguin is protected by a barrier.", pose: "showing", mood: "happy" });
+      useAssistantStore.getState().say({ text: protectedLine(obj), pose: "showing", mood: obj.product ? "sad" : "happy" });
     }
     return { ok: false, kind: "barrier" };
   }

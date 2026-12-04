@@ -23,6 +23,8 @@ export interface ScenarioContext {
   exhibitYear?: number;
   funFact?: string;
   unseenTitle?: string;
+  /** The room still has at least one exhibit that isn't smashed. */
+  roomIntact?: boolean;
   idleCount?: number;
   eraFrom?: string;
   eraTo?: string;
@@ -66,7 +68,8 @@ export const SCENARIOS: Scenario[] = [
     minLevel: 1,
     triggers: ["room-entered"],
     cooldownMs: 10000,
-    build: ({ clippy, level, roomLabel, spaceId, previousRoom, exhibitTitle, exhibitYear, funFact, actions }) => {
+    build: ({ clippy, level, roomLabel, spaceId, previousRoom, exhibitTitle, exhibitYear, funFact, roomIntact, actions }) => {
+      if (!roomIntact) return { text: `${roomLabel}… there's nothing left to see in here.`, pose: "thinking", autoHide: true };
       const base = clippy
         ? `Ooh, ${roomLabel}! Let me show you EVERY exhibit in here!`
         : `You're in ${roomLabel}. Want me to talk you through it?`;
@@ -99,7 +102,7 @@ export const SCENARIOS: Scenario[] = [
     minLevel: 2,
     triggers: ["idle"],
     cooldownMs: 12000,
-    build: ({ clippy, unseenTitle, idleCount, roomLabel, spaceId, actions }) => {
+    build: ({ clippy, unseenTitle, idleCount, roomLabel, spaceId, roomIntact, actions }) => {
       if (!clippy) {
         return {
           text: unseenTitle ? `Your memories are fading… you haven't seen ${unseenTitle} yet.` : "Still here? Collect the remaining stickers before the memories fade.",
@@ -117,7 +120,7 @@ export const SCENARIOS: Scenario[] = [
         text,
         pose: "showing",
         autoHide: true,
-        choices: spaceId && n > 1 ? [{ label: "Show me this room's exhibits", run: () => actions.roomTour(spaceId) }] : undefined,
+        choices: spaceId && roomIntact && n > 1 ? [{ label: "Show me this room's exhibits", run: () => actions.roomTour(spaceId) }] : undefined,
       };
     },
   },

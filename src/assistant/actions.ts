@@ -2,6 +2,7 @@
  * What the assistant does: the three orb actions (take me somewhere, talk, guided tour),
  * presenting an exhibit in close-up, and running a tour.
  */
+import { isBroken } from "@/break/targets";
 import { emitAssistantEvent } from "./events";
 import { getExhibit } from "@/data/exhibits";
 import { PERSPECTIVE } from "@/museum/camera";
@@ -138,7 +139,7 @@ async function tourStep(graph: NavGraph, index: number) {
   const stop = tour.stops[index];
   const { layout } = useLayoutStore.getState();
   const found = findItem(layout, stop.objectId);
-  if (!found || found.kind !== "object") return tourStep(graph, index + 1);
+  if (!found || found.kind !== "object" || isBroken(stop.objectId)) return tourStep(graph, index + 1);
   const obj = found.item as MuseumObject;
 
   // Walk to the viewpoint of the exhibit's space nearest to the close-up spot, then step in.

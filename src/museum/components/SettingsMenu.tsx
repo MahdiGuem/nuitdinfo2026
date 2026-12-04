@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { INTRUSION_LEVELS, useAssistantStore } from "@/store/assistantStore";
 import { useBreakStore } from "@/store/breakStore";
 import { useCollectionStore } from "@/store/collectionStore";
-import { MOVE_MS_MAX, MOVE_MS_MIN, useSettingsStore } from "@/store/settingsStore";
+import { useDecathlonStore } from "@/store/decathlonStore";
+import { MOVE_MS_MAX, MOVE_MS_MIN, TEXT_SCALE_MAX, TEXT_SCALE_MIN, useSettingsStore, type ReaderLevel } from "@/store/settingsStore";
 
 /** Gear button that opens a full-screen settings menu. */
 export function SettingsMenu() {
   const [open, setOpen] = useState(false);
-  const { moveMs, animateCamera, setMoveMs, setAnimateCamera } = useSettingsStore();
+  const { moveMs, animateCamera, setMoveMs, setAnimateCamera, readerLevel, calm, textScale, setReading } = useSettingsStore();
   const intrusion = useAssistantStore((s) => s.intrusion);
   const clippyMode = useAssistantStore((s) => s.clippyMode);
   const muted = useAssistantStore((s) => s.muted);
@@ -45,6 +46,48 @@ export function SettingsMenu() {
                 ×
               </button>
             </header>
+
+            <section className="settings-group">
+              <h3>Reading</h3>
+              <div className="settings-row">
+                <span>
+                  <strong>Product details</strong>
+                  <small>{readerLevel === "beginner" ? "Plain words: what each feature changes for you." : "Full specs: components, numbers, catalogue text."}</small>
+                </span>
+                <span className="settings-seg" role="radiogroup" aria-label="Product details">
+                  {(["beginner", "expert"] as ReaderLevel[]).map((l) => (
+                    <button key={l} role="radio" aria-checked={readerLevel === l} className={readerLevel === l ? "is-on" : ""} onClick={() => setReading({ readerLevel: l })}>
+                      {l === "beginner" ? "Beginner" : "Expert"}
+                    </button>
+                  ))}
+                </span>
+              </div>
+              <label className="settings-row settings-row--stack">
+                <span>
+                  <strong>Text size</strong>
+                  <small>{Math.round(textScale * 100)}% · speech bubbles, cards, panels and subtitles</small>
+                </span>
+                <input
+                  type="range"
+                  min={TEXT_SCALE_MIN}
+                  max={TEXT_SCALE_MAX}
+                  step={0.1}
+                  value={textScale}
+                  onChange={(e) => setReading({ textScale: Number(e.target.value) })}
+                />
+                <span className="settings-scale">
+                  <small>A</small>
+                  <small style={{ fontSize: "1.3em" }}>A</small>
+                </span>
+              </label>
+              <label className="settings-row">
+                <span>
+                  <strong>Calm mode</strong>
+                  <small>Less motion, solid high-contrast panels, subtitles always on.</small>
+                </span>
+                <input type="checkbox" className="switch" checked={calm} onChange={(e) => setReading({ calm: e.target.checked })} />
+              </label>
+            </section>
 
             <section className="settings-group">
               <h3>Camera</h3>
@@ -137,7 +180,7 @@ export function SettingsMenu() {
                   <strong>Repair the museum</strong>
                   <small>{broken ? `${broken} damaged object${broken > 1 ? "s" : ""}` : "Nothing is broken."}</small>
                 </span>
-                <button className="settings-action" disabled={!broken} onClick={() => useBreakStore.getState().repairAll()}>
+                <button className="settings-action" disabled={!broken} onClick={() => { useBreakStore.getState().repairAll(); useDecathlonStore.getState().set({ ended: false }); }}>
                   Fix everything
                 </button>
               </div>
@@ -145,8 +188,14 @@ export function SettingsMenu() {
 
             <section className="settings-group">
               <h3>Progress</h3>
-              <button className="settings-danger" onClick={() => useCollectionStore.getState().reset()}>
-                Reset sticker collection
+              <button
+                className="settings-danger"
+                onClick={() => {
+                  useCollectionStore.getState().reset();
+                  useDecathlonStore.getState().set({ seen: false, endingSeen: false });
+                }}
+              >
+                Reset stickers and story
               </button>
             </section>
           </div>

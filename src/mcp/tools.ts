@@ -291,7 +291,7 @@ export function registerMuseumTools(server: McpServer): void {
       title: "Hit a museum exhibit with the bat",
       description: description("museum_break_exhibit"),
       inputSchema: VisitorInput.extend({
-        objectId: z.string().min(1).max(120).describe("A real layout object id; the penguin exhibit is protected"),
+        objectId: z.string().min(1).max(120).describe("A real layout object id; the penguin and the Decathlon products are protected"),
         confirm: z.literal("BREAK").describe("Type BREAK exactly to confirm this reversible action"),
       }),
       annotations: DESTRUCTIVE,
@@ -302,6 +302,7 @@ export function registerMuseumTools(server: McpServer): void {
       const object = spaces.flatMap((space) => space.objects).find((item) => item.id === objectId);
       if (!object) return fail(`No layout object has id "${objectId}". Use museum_get_context or museum_list_rooms to find real ids.`);
       if (object.game) return fail(`The object "${objectId}" is protected by a barrier. The penguin cannot be broken.`);
+      if (object.product) return fail(`The object "${objectId}" is protected: the Decathlon products are the guide's own memories.`);
       return queue({ kind: "break", objectId }, visitor_id);
     },
   );

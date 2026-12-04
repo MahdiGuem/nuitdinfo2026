@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { inCinematic } from "@/store/decathlonStore";
 import { useBookStore } from "@/store/bookStore";
 import { useViewStore } from "@/store/viewStore";
 import { angleDelta, yawTowards } from "../geometry";
@@ -68,6 +69,7 @@ function useKeyboard(node: NavNode | undefined, graph: NavGraph) {
     const onKey = (e: KeyboardEvent) => {
       if (!node || (e.target as HTMLElement)?.closest?.("input, textarea, select")) return;
       if (useBookStore.getState().open) return; // the book handles its own keys
+      if (inCinematic()) return; // title screen or a scripted scene: the script moves the camera
       const v = useViewStore.getState();
       const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "q", "d", "w", "z", "s", "Escape"];
       if (!keys.includes(e.key)) return;
