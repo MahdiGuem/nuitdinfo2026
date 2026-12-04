@@ -189,7 +189,7 @@ class Game {
     this.later(HINT_AFTER_MS, () => {
       const layout = useLayoutStore.getState().layout;
       const room = layout.rooms.find((r) => r.id === this.spaceId);
-      say(`Psst… I think I saw him sneak into ${room?.name ?? "a room"}.`, "showing");
+      say(`Psst… I think I saw him sneak into ${room ? `the ${room.name} room` : "a room"}.`, "showing");
     });
   }
 

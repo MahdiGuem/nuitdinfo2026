@@ -17,12 +17,12 @@ export type TourIntent = {
   reason: string;
 };
 
-/** No-AI parsing: enough for "from 2006 to 2025", "Medicine", "Surprise me". */
+/** No-AI parsing: enough for "from 2028 to 2036", "Medicine", "Surprise me". */
 export function parseTourIntentLocally(question: string): TourIntent {
   const years = (question.match(/\b(?:19|20)\d{2}\b/g) ?? []).map(Number).sort((a, b) => a - b);
   const yearMin = years.length >= 2 ? years[0] : years.length === 1 ? years[0] : null;
   const yearMax = years.length >= 2 ? years[1] : years.length === 1 ? years[0] : null;
-  const ids = (question.match(/\b(?:smartphone|mrna-vaccines|live-translation|solar-paint|reforestation-drones|crispr-cure|plastic-eaters|fusion-grid)\b/g) ?? []);
+  const ids = Object.keys(EXHIBITS).filter((id) => new RegExp(`\\b${id}\\b`).test(question));
   const words = question.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
   const byWord = Object.values(EXHIBITS)
     .filter((e) => words.some((w) => `${e.title} ${e.tagline} ${e.description}`.toLowerCase().includes(w)))

@@ -1,7 +1,7 @@
-# AGENTS.md — Museum of Humanity's Successes (2006–2046)
+# AGENTS.md — Museum of Humanity's Successes (2026–2046)
 
 Nuit de l'Info 2026, 2-person team. A visitor makes a brief trip to 2046 and walks through a
-**CSS-3D museum** of smart and surprising inventions from 2006–2046 before the memories fade.
+**CSS-3D museum** of smart and surprising inventions from 2026–2046 before the memories fade.
 Flow: walk the museum → inspect exhibits with a guide mascot → collect stickers and snapshots →
 generate a final visitor catalogue. Deployed on Vercel.
 

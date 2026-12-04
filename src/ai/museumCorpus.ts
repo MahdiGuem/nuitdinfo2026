@@ -10,7 +10,7 @@ import type { Layout, MuseumObject, SpaceDef } from "@/museum/types";
 export type { Exhibit };
 
 export const APP_SUBJECT =
-  "Museum of Humanity's Successes 2006-2046: a CSS-3D museum of smart and surprising inventions; visitor walks, inspects exhibits, collects stickers/snapshots, builds a final visitor catalogue.";
+  "Museum of Humanity's Successes 2026-2046: a CSS-3D museum of smart and surprising inventions; visitor walks, inspects exhibits, collects stickers/snapshots, builds a final visitor catalogue.";
 
 export function listExhibits(): Exhibit[] {
   return Object.values(EXHIBITS).sort((a, b) => a.year - b.year);

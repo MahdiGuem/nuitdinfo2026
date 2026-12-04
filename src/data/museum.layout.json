@@ -9,8 +9,8 @@
     "name": "Grand Hall",
     "width": 1000,
     "height": 1000,
-    "slotWidth": 1500,
-    "slots": 2,
+    "slotWidth": 1000,
+    "slots": 3,
     "theme": {
       "wall": "#ece6da",
       "wallTrim": "#b9afa0",
@@ -21,74 +21,77 @@
     "objects": [],
     "stickers": [
       {
-        "id": "stk-hall-star",
-        "asset": "/stickers/star.svg",
+        "id": "stk-hall-nuitdinfo",
+        "asset": "/stickers/nuitdinfo.svg",
+        "name": "Nuit de l'Info 2026",
         "surface": "left",
-        "x": 700,
-        "y": 230,
-        "size": 70,
+        "x": 850,
+        "y": 800,
+        "size": 80,
         "rot": -8
       }
     ]
   },
   "rooms": [
     {
-      "id": "y2006",
-      "name": "2006 – 2015",
+      "id": "y2028",
+      "name": "2028",
       "years": [
-        2006,
-        2015
+        2028,
+        2028
       ],
       "side": "left",
       "slot": 0,
       "size": {
-        "w": 680,
-        "d": 900,
-        "h": 420
+        "w": 700,
+        "d": 1000,
+        "h": 440
       },
       "theme": {
-        "wall": "#e8e6e1",
-        "wallTrim": "#a9a49a",
-        "floor": "#2b2b2e",
-        "accent": "#7a8597"
+        "wall": "#e7efe1",
+        "wallTrim": "#93ad84",
+        "floor": "#232a21",
+        "accent": "#5fa84a"
       },
       "objects": [
         {
-          "id": "y2006-smartphone",
-          "exhibit": "smartphone",
-          "surface": "back",
-          "x": 340,
-          "y": 180,
-          "w": 260,
-          "h": 180
+          "id": "y2028-pest-drones",
+          "exhibit": "pest-drones",
+          "surface": "floor",
+          "x": 350,
+          "y": 320,
+          "w": 180,
+          "h": 57,
+          "mount": "pedestal",
+          "asset": "/objects/drone.svg"
         }
       ],
       "stickers": [
         {
-          "id": "stk-y2006-robot",
-          "asset": "/stickers/robot.svg",
-          "surface": "back",
-          "x": 360,
-          "y": 190,
-          "size": 90,
-          "rot": 6,
-          "behind": "y2006-smartphone"
+          "id": "stk-y2028-cap",
+          "asset": "/stickers/cap.svg",
+          "name": "Capgemini",
+          "surface": "left",
+          "x": 420,
+          "y": 230,
+          "size": 80,
+          "rot": -8
         }
       ]
     },
     {
-      "id": "y2016",
-      "name": "2016 – 2025",
+      "id": "y2032",
+      "name": "2032",
       "years": [
-        2016,
-        2025
+        2032,
+        2032
       ],
       "side": "right",
       "slot": 0,
       "size": {
-        "w": 680,
-        "d": 900,
-        "h": 420
+        "w": 700,
+        "d": 1000,
+        "h": 440
       },
       "theme": {
         "wall": "#e3eef0",
@@ -98,52 +101,42 @@
       },
       "objects": [
         {
-          "id": "y2016-mrna",
-          "exhibit": "mrna-vaccines",
-          "surface": "back",
-          "x": 495,
-          "y": 187,
-          "w": 260,
-          "h": 180
-        },
-        {
-          "id": "obj-evqxn",
-          "exhibit": "mrna-vaccines",
+          "id": "y2032-quantum-pc",
+          "exhibit": "quantum-pc",
           "surface": "floor",
-          "x": 120,
-          "y": 52,
-          "w": 150,
-          "h": 155,
+          "x": 350,
+          "y": 320,
+          "w": 200,
+          "h": 75,
           "mount": "table",
-          "asset": "/objects/test1.png",
-          "rot": 0
+          "asset": "/objects/quantum_pc.svg"
         }
       ],
       "stickers": [
         {
-          "id": "stk-y2016-heart",
-          "asset": "/stickers/heart.svg",
-          "surface": "back",
-          "x": 506,
-          "y": 187,
+          "id": "stk-y2032-cyberg",
+          "asset": "/stickers/cyberg.svg",
+          "name": "Cyberg",
+          "surface": "right",
+          "x": 380,
+          "y": 220,
           "size": 80,
-          "rot": 12,
-          "behind": "y2016-mrna"
+          "rot": 10
         }
       ]
     },
     {
-      "id": "y2026",
-      "name": "2026 – 2035",
+      "id": "y2036",
+      "name": "2036",
       "years": [
-        2026,
-        2035
+        2036,
+        2036
       ],
       "side": "left",
       "slot": 1,
       "size": {
         "w": 700,
-        "d": 960,
+        "d": 1000,
         "h": 440
       },
       "theme": {
@@ -154,50 +147,102 @@
       },
       "objects": [
         {
-          "id": "y2026-translation",
-          "exhibit": "live-translation",
-          "surface": "back",
-          "x": 350,
-          "y": 190,
-          "w": 260,
-          "h": 180
-        },
-        {
-          "id": "y2026-solar-paint",
-          "exhibit": "solar-paint",
+          "id": "y2036-gold-paint",
+          "exhibit": "gold-paint",
           "surface": "floor",
-          "x": 210,
-          "y": 340,
+          "x": 350,
+          "y": 320,
           "w": 140,
           "h": 110,
           "mount": "table"
-        },
+        }
+      ],
+      "stickers": [
         {
-          "id": "y2026-crispr",
-          "exhibit": "crispr-cure",
+          "id": "stk-y2036-dec",
+          "asset": "/stickers/dec.svg",
+          "name": "Decathlon",
+          "surface": "back",
+          "x": 560,
+          "y": 150,
+          "size": 80,
+          "rot": 6
+        }
+      ]
+    },
+    {
+      "id": "y2040",
+      "name": "2040",
+      "years": [
+        2040,
+        2040
+      ],
+      "side": "right",
+      "slot": 1,
+      "size": {
+        "w": 700,
+        "d": 1000,
+        "h": 440
+      },
+      "theme": {
+        "wall": "#e9e3df",
+        "wallTrim": "#8d7f76",
+        "floor": "#262220",
+        "accent": "#c0503a"
+      },
+      "objects": [
+        {
+          "id": "y2040-oil-drill",
+          "exhibit": "oil-drill",
           "surface": "floor",
-          "x": 500,
+          "x": 350,
           "y": 320,
           "w": 150,
-          "h": 155,
-          "mount": "pedestal",
-          "asset": "/objects/test1.png"
-        },
+          "h": 285,
+          "mount": "stand",
+          "asset": "/objects/oil_drill.svg"
+        }
+      ],
+      "stickers": [
         {
-          "id": "y2026-drones",
-          "exhibit": "reforestation-drones",
+          "id": "stk-y2040-cesi",
+          "asset": "/stickers/cesi.svg",
+          "name": "CESI",
           "surface": "left",
-          "x": 480,
-          "y": 200,
-          "w": 240,
-          "h": 170
-        },
+          "x": 300,
+          "y": 240,
+          "size": 80,
+          "rot": -6
+        }
+      ]
+    },
+    {
+      "id": "y2045",
+      "name": "2045",
+      "years": [
+        2045,
+        2045
+      ],
+      "side": "left",
+      "slot": 2,
+      "size": {
+        "w": 700,
+        "d": 1000,
+        "h": 440
+      },
+      "theme": {
+        "wall": "#e3e9f4",
+        "wallTrim": "#8ea0c4",
+        "floor": "#1e2330",
+        "accent": "#3a6fd8"
+      },
+      "objects": [
         {
-          "id": "y2026-pengu",
+          "id": "y2045-blue-red-penguin",
           "exhibit": "blue-red-penguin",
           "surface": "floor",
-          "x": 250,
-          "y": 560,
+          "x": 350,
+          "y": 320,
           "w": 90,
           "h": 105,
           "mount": "stand",
@@ -205,31 +250,20 @@
           "game": "penguin"
         }
       ],
-      "stickers": [
-        {
-          "id": "stk-y2026-sun",
-          "asset": "/stickers/sun.svg",
-          "surface": "back",
-          "x": 340,
-          "y": 200,
-          "size": 90,
-          "rot": 6,
-          "behind": "y2026-translation"
-        }
-      ]
+      "stickers": []
     },
     {
-      "id": "y2036",
-      "name": "2036 – 2046",
+      "id": "y2046",
+      "name": "2046",
       "years": [
-        2036,
+        2046,
         2046
       ],
       "side": "right",
-      "slot": 1,
+      "slot": 2,
       "size": {
         "w": 700,
-        "d": 960,
+        "d": 1000,
         "h": 440
       },
       "theme": {
@@ -240,34 +274,27 @@
       },
       "objects": [
         {
-          "id": "y2036-fusion",
-          "exhibit": "fusion-grid",
-          "surface": "back",
-          "x": 350,
-          "y": 190,
-          "w": 260,
-          "h": 180
-        },
-        {
-          "id": "y2036-plastic",
-          "exhibit": "plastic-eaters",
+          "id": "y2046-crash-ship",
+          "exhibit": "crash-ship",
           "surface": "floor",
           "x": 350,
-          "y": 460,
-          "w": 220,
-          "h": 220,
-          "mount": "stand"
+          "y": 320,
+          "w": 340,
+          "h": 235,
+          "mount": "stand",
+          "asset": "/objects/spaceship.svg"
         }
       ],
       "stickers": [
         {
-          "id": "stk-y2036-leaf",
-          "asset": "/stickers/leaf.svg",
+          "id": "stk-y2046-jupiter",
+          "asset": "/stickers/jupiter.svg",
+          "name": "Jupiter",
           "surface": "right",
-          "x": 520,
-          "y": 240,
+          "x": 420,
+          "y": 200,
           "size": 80,
-          "rot": -10
+          "rot": 8
         }
       ]
     }

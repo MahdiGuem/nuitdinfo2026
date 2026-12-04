@@ -98,6 +98,8 @@ img { display: block; }
   cursor: pointer;
   backface-visibility: hidden;
 }
+/* Exhibits: magnifier cursor (hotspot on the lens). */
+.item.artwork { cursor: url("/inspect_cursor.svg") 11 12, zoom-in; }
 
 .artwork--wall {
   transform-origin: 0 50%; /* turns aside on its left edge, like a door */
@@ -109,14 +111,31 @@ img { display: block; }
 .artwork--upright {
   transform-origin: 50% 100%;
 }
-.artwork__img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+/*
+ * Crisp art in 3D: an element inside a 3D transform is rasterized at its CSS size, then scaled by the GPU,
+ * so SVGs lose their sharpness and edges stair-step. Art images are laid out at 2x and shrunk back with
+ * `scale`, so their bitmap has twice the pixels. The 1px transparent padding keeps the outer edge inside
+ * the bitmap, where it gets anti-aliased. (No filter on their parents: it would flatten them back to 1x.)
+ */
+.artwork__img,
+.sticker img,
+.pengu__body img {
+  position: absolute;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  padding: 2px;
+  scale: 0.5;
+}
+.artwork__img { object-fit: contain; pointer-events: none; }
 /* Framed image: light mat behind transparent areas. */
 .artwork--wall .artwork__img { background: #f4f1ea; }
 /* Cut-out image (frame: false): no frame, the PNG's own shape casts the shadow. */
 .artwork--wall.artwork--cutout { border: 0; background: none; box-shadow: none; }
 .artwork--wall.artwork--cutout .artwork__img { background: none; }
 .artwork--cutout .artwork__img,
-.artwork--upright .artwork__img { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }
+.artwork--upright .artwork__img { filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.35)); } /* 2x: halved by the scale */
 .artwork__placeholder {
   width: 100%;
   height: 100%;
@@ -134,7 +153,9 @@ img { display: block; }
 .artwork--upright .artwork__placeholder { border-radius: 10px; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6); }
 .artwork__year { font-size: 13px; font-weight: 700; opacity: 0.85; }
 .artwork__title { font-size: 18px; font-weight: 800; line-height: 1.1; }
-.artwork:hover { filter: brightness(1.08); }
+.artwork:hover > * { filter: brightness(1.08); }
+.artwork--cutout:hover .artwork__img,
+.artwork--upright:hover .artwork__img { filter: brightness(1.08) drop-shadow(0 16px 20px rgba(0, 0, 0, 0.35)); }
 .artwork.hides-sticker:hover { animation: wobble 500ms ease; }
 @keyframes wobble {
   25% { rotate: 1.5deg; }
@@ -149,9 +170,8 @@ img { display: block; }
 
 .sticker {
   transition: transform 550ms cubic-bezier(0.2, 0.8, 0.3, 1), opacity 550ms ease;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
 }
-.sticker img { width: 100%; height: 100%; pointer-events: none; }
+.sticker img { object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3)); }
 .sticker:hover img { transform: scale(1.08); }
 .sticker.is-leaving { opacity: 0; }
 .sticker.is-collected { opacity: 0.35; }
@@ -570,13 +590,9 @@ input[type="range"]:disabled { cursor: default; }
   gap: 18px 12px;
 }
 .book-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.book-slot__art {
-  width: 92px;
-  height: 92px;
-  display: grid;
-  place-items: center;
-}
-.book-slot__art img { width: 100%; height: 100%; }
+/* Fixed width, natural height: tall stickers push their caption down instead of covering it. */
+.book-slot__art { width: 92px; }
+.book-slot__art img { width: 100%; height: auto; }
 /* Not collected yet: just the outline of the sticker's shape. */
 .book-slot:not(.is-collected) .book-slot__art img {
   filter: brightness(0) invert(93%) sepia(14%) saturate(250%) hue-rotate(5deg)
@@ -912,7 +928,7 @@ input[type="range"]:disabled { cursor: default; }
 /* The penguin itself: a billboard in the world, feet on the floor. */
 .pengu { position: absolute; left: 0; top: 0; }
 .pengu__body { position: absolute; transform-origin: 50% 100%; }
-.pengu__body img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; pointer-events: none; }
+.pengu__body img { object-fit: contain; object-position: bottom; pointer-events: none; }
 .pengu.is-hiding .pengu__body { cursor: pointer; animation: pengu-peek 1.6s ease-in-out infinite; }
 @keyframes pengu-peek { 50% { transform: translateY(3px) rotate(-3deg); } }
 .pengu__body.is-jumping { animation: pengu-jump 650ms cubic-bezier(0.3, 0.7, 0.4, 1); }

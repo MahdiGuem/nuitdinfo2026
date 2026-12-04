@@ -3,14 +3,11 @@
  * Add a new exhibit: create `<id>.json` here and add one import line below.
  */
 import blueRedPenguin from "./blue-red-penguin.json";
-import crisprCure from "./crispr-cure.json";
-import fusionGrid from "./fusion-grid.json";
-import liveTranslation from "./live-translation.json";
-import mrnaVaccines from "./mrna-vaccines.json";
-import plasticEaters from "./plastic-eaters.json";
-import reforestationDrones from "./reforestation-drones.json";
-import smartphone from "./smartphone.json";
-import solarPaint from "./solar-paint.json";
+import crashShip from "./crash-ship.json";
+import goldPaint from "./gold-paint.json";
+import oilDrill from "./oil-drill.json";
+import pestDrones from "./pest-drones.json";
+import quantumPc from "./quantum-pc.json";
 
 export interface Exhibit {
   id: string;
@@ -23,15 +20,12 @@ export interface Exhibit {
 }
 
 const list: Exhibit[] = [
-  smartphone,
-  fusionGrid,
-  solarPaint,
-  mrnaVaccines,
-  crisprCure,
-  liveTranslation,
-  plasticEaters,
-  reforestationDrones,
+  pestDrones,
+  quantumPc,
+  goldPaint,
+  oilDrill,
   blueRedPenguin,
+  crashShip,
 ];
 
 export const EXHIBITS: Record<string, Exhibit> = Object.fromEntries(list.map((e) => [e.id, e]));

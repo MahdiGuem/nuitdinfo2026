@@ -1,0 +1,22 @@
+<svg width="297" height="111" viewBox="0 0 297 111" fill="none" xmlns="http://www.w3.org/2000/svg">
+<foreignObject x="0" y="0" width="297" height="111" overflow="visible" data-figma-3d="true">
+<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:297px;height:111px">
+<div style="position:absolute;left:0;top:0;margin:0;width:297px;height:137.5px;transform-origin:0 0;transform:matrix(1, 0, 0, 1, 0, -27);transform-style:preserve-3d">
+<svg xmlns="http://www.w3.org/2000/svg" width="297" height="137.5" overflow="visible" style="position:absolute;left:0;top:0;overflow:visible">
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="297" height="137.5" overflow="visible" style="position:absolute;left:0;top:0;overflow:visible">
+<path d="M0 111L96.5 27L297 40.5L228 124.5L0 111Z" fill="#D9D9D9"/>
+<path d="M0 122.5V110.5L228.5 123.5L297 40.5V50L230 137.5L0 122.5Z" fill="#A0A0A0"/>
+<path d="M151 113C131.167 111.667 80 108.5 78 108.5L95 87L166.5 93L151 113Z" fill="#C7C7C7"/>
+<path d="M1.5 81.5L96.5 27L297 40.5L225.5 99L1.5 85.5V81.5Z" fill="#F3F3F3"/>
+<path d="M121.25 102.25L85 100.5L78.5 108.5L114.75 110.75M121.25 102.25L157.5 104L151 113L114.75 110.75M121.25 102.25L114.75 110.75" stroke="#A0A0A0"/>
+</svg>
+<div style="position:absolute;left:0;top:0;margin:0;width:71.5882px;height:111.3594px;transform-origin:0 0;transform:matrix(1, 0, 0, 1, 120, 0) translate(50%, 50%) translateZ(225.1151px) rotateX(79deg) rotateY(-1deg) rotateZ(15deg) translate(-50%, -50%)">
+<svg xmlns="http://www.w3.org/2000/svg" width="71.5882" height="111.359" overflow="visible" style="position:absolute;left:0;top:0;overflow:visible">
+<path d="M56.3 107.8L57.7 116.7C52.5 116.7 47.8667 115.4 43.8 112.8C39.7333 110.267 36.4667 105.667 34 99H33.4C24.9333 99 18.4667 96.2333 14 90.7C9.6 85.1 7.4 77.4333 7.4 67.7V60.2C7.4 50.5333 9.6 42.9333 14 37.4C18.4667 31.8 24.9333 29 33.4 29C41.7333 29 48.1333 31.8 52.6 37.4C57.1333 42.9333 59.4 50.5333 59.4 60.2V67.7C59.4 76.5667 57.5 83.7333 53.7 89.2C49.9667 94.6 44.6 97.7667 37.6 98.7C39.1333 102.233 41.3667 104.633 44.3 105.9C47.2333 107.167 51.2333 107.8 56.3 107.8ZM49.9 55.2C49.9 46.8667 48.5 40.9667 45.7 37.5C42.9 33.9667 38.8 32.2 33.4 32.2C27.9333 32.2 23.8 33.9667 21 37.5C18.2667 40.9667 16.9 46.8667 16.9 55.2V72.7C16.9 81.0333 18.2667 86.9667 21 90.5C23.8 94.0333 27.9333 95.8 33.4 95.8C38.8 95.8 42.9 94.0333 45.7 90.5C48.5 86.9667 49.9 81.0333 49.9 72.7V55.2Z" fill="black"/>
+</svg>
+</div>
+</div>
+</div>
+</foreignObject>
+</svg>
