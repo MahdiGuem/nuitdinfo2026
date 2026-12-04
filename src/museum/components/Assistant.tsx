@@ -73,10 +73,9 @@ export function Assistant({ graph }: { graph: NavGraph }) {
       {/* Clicking anywhere else folds the orbs back. */}
       {orbsOpen && <div className="assistant-catcher" onPointerDown={() => a().setOrbs(false)} />}
 
-      <div className={`assistant ${muted ? "is-away" : ""} ${orbsOpen ? "is-menu" : ""} ${collapsed ? "is-compact" : ""} ${clippyMode ? "is-clippy" : ""}`} aria-hidden={muted}>
+      <div className={`assistant ${muted ? "is-away" : ""} ${orbsOpen ? "is-menu" : ""} ${collapsed ? "is-compact" : ""}`} aria-hidden={muted}>
         <button className="assistant__body" onClick={() => a().setOrbs(!orbsOpen)} aria-label="Your guide" tabIndex={muted ? -1 : 0}>
           <Sprite pose={pose} talking={typing} />
-          {clippyMode && <span className="assistant__clippy" aria-hidden="true">📎</span>}
         </button>
         <button
           className="assistant__expand"
@@ -226,7 +225,7 @@ function useGuideEvents(graph: NavGraph) {
         case "greeting":
           a().say({
             text: st.clippyMode
-              ? "📎 It looks like you're trying to explore a museum! I will HELP!"
+              ? "It looks like you're trying to explore a museum! I will HELP!"
               : "Welcome to 2046! I'm your guide. Click me if you need anything.",
           });
           break;
@@ -258,7 +257,7 @@ function useGuideEvents(graph: NavGraph) {
         case "sticker-collected":
           a().say({
             text: st.clippyMode
-              ? `📎 WOW! ${event.count}/${event.total} stickers! You're DOING IT!`
+              ? `WOW! ${event.count}/${event.total} stickers! You're DOING IT!`
               : `Another memory saved — ${event.count} of ${event.total} stickers.`,
             tag: "hint",
             priority: "hint",
