@@ -57,6 +57,9 @@ function snapshot(graph: NavGraph) {
     stickerCount: useCollectionStore.getState().stickers.length,
     stickerTotal: listStickers(layout).length,
     touring: Boolean(useAssistantStore.getState().tour),
+    brokenCount: useBreakStore.getState().smashed,
+    penguinPhase: usePenguinStore.getState().phase,
+    penguinFound: usePenguinStore.getState().found,
   });
 }
 

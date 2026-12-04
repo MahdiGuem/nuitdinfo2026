@@ -336,6 +336,10 @@ export function registerMuseumTools(server: McpServer): void {
           return fail(`No penguin game object has id "${objectId ?? ""}". The penguin exhibit id is y2026-pengu.`);
         }
       }
+      const snapshot = getVisitor(visitor_id);
+      if (snapshot && snapshot.penguinPhase !== "off") {
+        return fail("The penguin is already loose. Catch him or call museum_stop_penguin first.");
+      }
       return queue(objectId ? { kind: "release-penguin", objectId } : { kind: "release-penguin" }, visitor_id);
     },
   );
@@ -348,7 +352,14 @@ export function registerMuseumTools(server: McpServer): void {
       inputSchema: VisitorInput,
       annotations: ACT,
     },
-    async ({ visitor_id }) => queue({ kind: "catch-penguin" }, visitor_id),
+    async ({ visitor_id }) => {
+      const snapshot = getVisitor(visitor_id);
+      if (snapshot?.penguinPhase === "off") return fail("No penguin chase is running. Call museum_release_penguin first.");
+      if (snapshot && snapshot.penguinPhase !== "hiding") {
+        return fail("He's still running. Wait until museum_get_context reports penguinPhase 'hiding', then catch him.");
+      }
+      return queue({ kind: "catch-penguin" }, visitor_id);
+    },
   );
 
   server.registerTool(

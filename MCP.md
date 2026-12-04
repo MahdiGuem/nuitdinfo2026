@@ -126,16 +126,24 @@ and external AI clients see the same vocabulary.
 | `museum_list_rooms` | read | — | Real era rooms, year ranges, exhibit ids |
 | `museum_search_exhibits` | read | `query?`, `yearMin?`, `yearMax?`, `roomId?`, `limit≤20` | Matching real exhibits + room |
 | `museum_get_exhibit` | read | `exhibitId` | Real title, year, tagline, description, fun fact |
-| `museum_get_context` | read | `visitor_id` | Visitor's room, open exhibit and sticker progress |
+| `museum_get_context` | read | `visitor_id` | Visitor's room, open exhibit, sticker progress, broken count, penguin phase/found |
 | `museum_plan_tour` | action (plan only) | `yearMin?`, `yearMax?`, `maxStops≤12`, `focusExhibitIds[]` | Deterministic tour plan over real layout objects |
 | `museum_navigate_to_room` | **acting** | `visitor_id`, `roomId` | Walks the visitor to the room viewpoint |
 | `museum_focus_exhibit` | **acting** | `visitor_id`, `objectId` | Opens a close-up + details card |
 | `museum_guided_tour` | **acting** | `visitor_id`, `yearMin?`, `yearMax?`, `maxStops?` | Starts a real guided tour in the browser |
 | `museum_unfocus` | acting | `visitor_id` | Steps back from a close-up |
 | `museum_stop_tour` | acting | `visitor_id` | Stops the active tour |
+| `museum_break_exhibit` | **acting (destructive)** | `visitor_id`, `objectId`, `confirm: "BREAK"` | Hits one real exhibit once: cracked → smashed → mount smashed |
+| `museum_repair_museum` | acting | `visitor_id` | Repairs every exhibit and puts the bat away |
+| `museum_set_break_mode` | acting | `visitor_id`, `active` | Hands the visitor the bat (or takes it back) |
+| `museum_release_penguin` | **acting** | `visitor_id`, `objectId?` | Releases the penguin from his stand (or in front of the visitor) to start the chase |
+| `museum_catch_penguin` | **acting** | `visitor_id` | Catches him once while he is hiding; three catches win the sticker |
+| `museum_stop_penguin` | acting | `visitor_id` | Ends the chase and puts him back |
 
 Tools have `readOnlyHint` / `destructiveHint` / `idempotentHint` annotations. No tool writes
-files, deletes progress, runs shell commands or fetches arbitrary URLs.
+files, deletes progress, runs shell commands or fetches arbitrary URLs. Breaking an exhibit is
+explicitly confirmed with `confirm: "BREAK"`, is limited to real non-game objects, and is fully
+reversible with `museum_repair_museum`. The penguin exhibit is protected by a barrier.
 
 ---
 
@@ -150,6 +158,12 @@ Acting (after pasting the visitor id):
 > Take me to the 2006–2015 room, open the smartphone close-up and tell me what it is.
 
 > Give me a three-stop energy tour, then stop it when I say so.
+
+Playful acting prompts:
+
+> Crack the smartphone exhibit once with the bat, then repair the whole museum.
+
+> Release the penguin, wait until he hides, catch him, and tell me the score.
 
 ---
 

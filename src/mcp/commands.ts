@@ -41,6 +41,9 @@ export const VisitorSnapshotSchema = z.object({
   stickerCount: z.number().int().min(0).max(200).default(0),
   stickerTotal: z.number().int().min(0).max(200).default(0),
   touring: z.boolean().default(false),
+  brokenCount: z.number().int().min(0).max(200).default(0),
+  penguinPhase: z.enum(["off", "running", "hiding", "won"]).default("off"),
+  penguinFound: z.number().int().min(0).max(10).default(0),
 }).strict();
 export type VisitorSnapshot = z.infer<typeof VisitorSnapshotSchema>;
 
