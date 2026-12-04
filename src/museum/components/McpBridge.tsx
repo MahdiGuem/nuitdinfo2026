@@ -182,7 +182,7 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
           // He can jump away between the tool call and the catch: retry briefly
           // through the game's direct hook rather than a click break mode swallows.
           let caught = false;
-          for (let i = 0; i < 16 && !caught; i += 1) {
+          for (let i = 0; i < 30 && !caught; i += 1) {
             if (usePenguinStore.getState().hidingIn) caught = catchPenguin();
             if (!caught) await new Promise((resolve) => setTimeout(resolve, 400));
           }

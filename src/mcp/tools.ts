@@ -354,10 +354,10 @@ export function registerMuseumTools(server: McpServer): void {
     },
     async ({ visitor_id }) => {
       const snapshot = getVisitor(visitor_id);
-      if (snapshot?.penguinPhase === "off") return fail("No penguin chase is running. Call museum_release_penguin first.");
-      if (snapshot && snapshot.penguinPhase !== "hiding") {
-        return fail("He's still running. Wait until museum_get_context reports penguinPhase 'hiding', then catch him.");
+      if (snapshot?.penguinPhase === "off") {
+        return fail("No penguin chase is running. Call museum_release_penguin first.");
       }
+      // If he is still running, the browser retries briefly until he hides.
       return queue({ kind: "catch-penguin" }, visitor_id);
     },
   );

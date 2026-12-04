@@ -137,7 +137,7 @@ and external AI clients see the same vocabulary.
 | `museum_repair_museum` | acting | `visitor_id` | Repairs every exhibit and puts the bat away |
 | `museum_set_break_mode` | acting | `visitor_id`, `active` | Hands the visitor the bat (or takes it back) |
 | `museum_release_penguin` | **acting** | `visitor_id`, `objectId?` | Releases the penguin from his stand (or in front of the visitor) to start the chase |
-| `museum_catch_penguin` | **acting** | `visitor_id` | Catches him once while he is hiding; three catches win the sticker |
+| `museum_catch_penguin` | **acting** | `visitor_id` | Catches him once while he is hiding (retries briefly if he is still running); three catches win the sticker |
 | `museum_stop_penguin` | acting | `visitor_id` | Ends the chase and puts him back |
 
 Tools have `readOnlyHint` / `destructiveHint` / `idempotentHint` annotations. No tool writes
