@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { exhibitBubble, guidedTour, takeMeSomewhere, talk } from "@/assistant/actions";
 import { INTRUSION_LEVELS, SPRITES, useAssistantStore, type Bubble, type Pose } from "@/store/assistantStore";
+import { SCENARIOS, type Level, type ScenarioContext } from "@/assistant/lines";
 import { emitAssistantEvent, subscribeAssistantEvents, type AssistantEvent } from "@/assistant/events";
 import { startTour } from "@/assistant/actions";
 import { EXHIBITS } from "@/data/exhibits";
@@ -212,96 +213,93 @@ function usePresentExhibits() {
 function useGuideEvents(graph: NavGraph) {
   const seen = useRef<Set<string>>(new Set());
   const idleCount = useRef(0);
+  const lastByScenario = useRef<Record<string, number>>({});
   const clippyMode = useAssistantStore((s) => s.clippyMode);
 
   useEffect(() => {
     const handle = (event: AssistantEvent) => {
       const st = a();
-      if (st.muted) return;
-      if (useBookStore.getState().open) return;
-      if (st.tour && event.type !== "exhibit-focused") return;
-      const level = INTRUSION_LEVELS.indexOf(st.clippyMode ? "talkative" : st.intrusion);
-
-      switch (event.type) {
-        case "greeting":
-          a().say({
-            text: st.clippyMode
-              ? "It looks like you're trying to explore a museum! I will HELP!"
-              : "Welcome to 2046! I'm your guide. Click me if you need anything.",
-          });
-          break;
-        case "room-entered": {
-          if (level < 1) break;
-          const choice = st.clippyMode
-            ? {
-                label: "Show me this room's exhibits",
-                run: () => {
-                  const stops = roomStops(event.spaceId);
-                  if (stops.length) startTour(graph, { intro: `Here's everything in ${event.label}.`, stops });
-                },
-              }
-            : { label: "Guided tour", run: () => guidedTour(graph) };
-          a().say({
-            text: st.clippyMode
-              ? `Ooh, ${event.label}! Let me show you EVERY exhibit in here!`
-              : `You're in ${event.label}. Want me to talk you through it?`,
-            tag: "hint",
-            priority: "hint",
-            autoHide: !st.clippyMode,
-            choices: [choice],
-          });
-          break;
-        }
-        case "exhibit-focused":
-          seen.current.add(event.objectId);
-          break;
-        case "sticker-collected":
-          a().say({
-            text: st.clippyMode
-              ? `WOW! ${event.count}/${event.total} stickers! You're DOING IT!`
-              : `Another memory saved — ${event.count} of ${event.total} stickers.`,
-            tag: "hint",
-            priority: "hint",
-            autoHide: true,
-          });
-          break;
-        case "idle": {
-          if (level < 2) break;
-          const next = firstUnseenExhibit(seen.current);
-          a().say({
-            text: next
-              ? `Your memories are fading… you haven't seen ${next} yet.`
-              : "Still here? Collect the remaining stickers before the memories fade.",
-            tag: "hint",
-            priority: "hint",
-            autoHide: true,
-          });
-          break;
-        }
-        default:
-          break;
+      if (event.type === "exhibit-focused") {
+        seen.current.add(event.objectId);
+        return;
       }
+      if (st.muted || useBookStore.getState().open) return;
+      if (st.tour) return;
+      const level = INTRUSION_LEVELS.indexOf(st.clippyMode ? "talkative" : st.intrusion) as Level;
+      const now = Date.now();
+      const current = graph[useViewStore.getState().nodeId];
+      const room = event.type === "room-entered" ? event.spaceId : current?.spaceId;
+      const info = room ? roomExhibitInfo(room, seen.current) : undefined;
+
+      const ctx: ScenarioContext = {
+        event,
+        level,
+        clippy: st.clippyMode,
+        roomLabel: event.type === "room-entered" ? event.label : current?.label,
+        spaceId: room,
+        previousRoom: event.type === "room-entered" ? event.previousRoom : undefined,
+        stickerCount: event.type === "sticker-collected" ? event.count : undefined,
+        stickerTotal: event.type === "sticker-collected" ? event.total : undefined,
+        exhibitTitle: info?.title,
+        exhibitYear: info?.year,
+        funFact: info?.funFact,
+        unseenTitle: firstUnseenExhibit(seen.current) ?? undefined,
+        idleCount: event.type === "idle" ? event.count : undefined,
+        actions: {
+          guidedTour: () => guidedTour(graph),
+          roomTour: (spaceId) => {
+            const stops = roomStops(spaceId);
+            if (stops.length) startTour(graph, { intro: `Here's everything in ${graph[useViewStore.getState().nodeId]?.label ?? "this room"}.`, stops });
+          },
+        },
+      };
+
+      const scenario = SCENARIOS.find(
+        (s) =>
+          s.triggers.includes(event.type) &&
+          (!s.clippyOnly || st.clippyMode) &&
+          level >= s.minLevel &&
+          now - (lastByScenario.current[s.id] ?? 0) >= s.cooldownMs,
+      );
+      if (!scenario) return;
+      const line = scenario.build(ctx);
+      if (!line) return;
+      lastByScenario.current[scenario.id] = now;
+      a().say({
+        ...line,
+        tag: scenario.id,
+        priority: scenario.minLevel === 0 ? "essential" : "hint",
+        pose: line.pose as Pose,
+      });
     };
     return subscribeAssistantEvents(handle);
   }, [graph]);
 
   // Emit room + sticker + idle events from real store changes.
   useEffect(() => {
+    const layout = useLayoutStore.getState().layout;
+    const roomLabel = (spaceId: string) => layout.rooms.find((r) => r.id === spaceId)?.name ?? spaceId;
     const offView = useViewStore.subscribe((s, prev) => {
       if (s.nodeId === prev.nodeId) return;
       const node = graph[s.nodeId];
       if (node && !node.id.startsWith("hall-")) {
-        emitAssistantEvent({ type: "room-entered", label: node.label, spaceId: node.spaceId });
+        const before = graph[prev.nodeId];
+        const previousRoom = before && !before.id.startsWith("hall-") ? roomLabel(before.spaceId) : undefined;
+        emitAssistantEvent({ type: "room-entered", label: node.label, spaceId: node.spaceId, previousRoom });
       }
     });
-    const layout = useLayoutStore.getState().layout;
     const total = allSpaces(layout).flatMap((space) => space.stickers).length;
     const offCollection = useCollectionStore.subscribe((s, prev) => {
       if (s.stickers.length > prev.stickers.length) {
         emitAssistantEvent({ type: "sticker-collected", count: s.stickers.length, total });
       }
     });
-    return () => { offView(); offCollection(); };
+    let wasOpen = useBookStore.getState().open;
+    const offBook = useBookStore.subscribe((s) => {
+      if (wasOpen && !s.open) emitAssistantEvent({ type: "book-closed" });
+      wasOpen = s.open;
+    });
+    return () => { offView(); offCollection(); offBook(); };
   }, [graph]);
 
   useEffect(() => {
@@ -318,6 +316,17 @@ function useGuideEvents(graph: NavGraph) {
     events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
     return () => { clearTimeout(timer); events.forEach((e) => window.removeEventListener(e, reset)); };
   }, [clippyMode]);
+}
+
+/** A real, not-yet-seen exhibit in a room, with its authored fun fact. */
+function roomExhibitInfo(spaceId: string, seen: Set<string>) {
+  const layout = useLayoutStore.getState().layout;
+  const space = allSpaces(layout).find((s) => s.id === spaceId);
+  for (const object of space?.objects ?? []) {
+    const ex = EXHIBITS[object.exhibit];
+    if (ex && !seen.has(ex.id)) return { title: ex.title, year: ex.year, funFact: ex.funFact };
+  }
+  return undefined;
 }
 
 /** First real exhibition the visitor has not opened yet, for grounded idle nudges. */

@@ -18,6 +18,8 @@ export interface Exhibit {
   year: number;
   tagline: string;
   description: string;
+  /** One short, in-universe detail for the guide's grounded "did you know" lines. */
+  funFact?: string;
 }
 
 const list: Exhibit[] = [

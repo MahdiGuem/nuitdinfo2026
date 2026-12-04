@@ -14,6 +14,7 @@ export interface ScenarioContext {
   clippy: boolean;
   roomLabel?: string;
   spaceId?: string;
+  previousRoom?: string;
   stickerCount?: number;
   stickerTotal?: number;
   exhibitTitle?: string;
@@ -61,24 +62,21 @@ export const SCENARIOS: Scenario[] = [
     minLevel: 1,
     triggers: ["room-entered"],
     cooldownMs: 10000,
-    build: ({ clippy, roomLabel, spaceId, actions }) => ({
-      text: clippy
+    build: ({ clippy, level, roomLabel, spaceId, previousRoom, exhibitTitle, exhibitYear, funFact, actions }) => {
+      const base = clippy
         ? `Ooh, ${roomLabel}! Let me show you EVERY exhibit in here!`
-        : `You're in ${roomLabel}. Want me to talk you through it?`,
-      pose: "showing",
-      autoHide: !clippy,
-      choices: clippy && spaceId
-        ? [{ label: "Show me this room's exhibits", run: () => actions.roomTour(spaceId) }]
-        : [{ label: "Guided tour", run: actions.guidedTour }],
-    }),
-  },
-  {
-    id: "room-fact",
-    minLevel: 2,
-    triggers: ["room-entered"],
-    cooldownMs: 14000,
-    build: ({ exhibitTitle, exhibitYear, funFact }) =>
-      exhibitTitle ? { text: `Did you know? ${exhibitTitle}${exhibitYear ? ` (${exhibitYear})` : ""} — ${funFact ?? "A real exhibit in this room."}`, pose: "presenting", autoHide: true } : null,
+        : `You're in ${roomLabel}. Want me to talk you through it?`;
+      const fact = level >= 2 && exhibitTitle ? ` Did you know? ${exhibitTitle}${exhibitYear ? ` (${exhibitYear})` : ""} — ${funFact ?? "a real exhibit in this room."}` : "";
+      const jump = previousRoom ? ` We jumped from ${previousRoom}.` : "";
+      return {
+        text: `${base}${jump}${fact}`,
+        pose: "showing",
+        autoHide: !clippy,
+        choices: clippy && spaceId
+          ? [{ label: "Show me this room's exhibits", run: () => actions.roomTour(spaceId) }]
+          : [{ label: "Guided tour", run: actions.guidedTour }],
+      };
+    },
   },
   {
     id: "sticker-cheer",
@@ -117,17 +115,6 @@ export const SCENARIOS: Scenario[] = [
         choices: spaceId && n > 1 ? [{ label: "Show me this room's exhibits", run: () => actions.roomTour(spaceId) }] : undefined,
       };
     },
-  },
-  {
-    id: "era-jump",
-    minLevel: 2,
-    triggers: ["era-jump"],
-    cooldownMs: 14000,
-    build: ({ eraFrom, eraTo }) => ({
-      text: `We jumped from ${eraFrom} to ${eraTo} — time's flying in here.`,
-      pose: "presenting",
-      autoHide: true,
-    }),
   },
   {
     id: "book-return",

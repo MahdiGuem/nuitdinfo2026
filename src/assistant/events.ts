@@ -4,11 +4,10 @@
  */
 export type AssistantEvent =
   | { type: "greeting" }
-  | { type: "room-entered"; label: string; spaceId: string }
+  | { type: "room-entered"; label: string; spaceId: string; previousRoom?: string }
   | { type: "exhibit-focused"; objectId: string }
   | { type: "sticker-collected"; count: number; total: number }
   | { type: "idle"; count: number }
-  | { type: "era-jump"; from: string; to: string }
   | { type: "book-closed" }
   | { type: "tour-start" }
   | { type: "tour-end" }
