@@ -11,7 +11,6 @@ export function SettingsMenu() {
   const intrusion = useAssistantStore((s) => s.intrusion);
   const clippyMode = useAssistantStore((s) => s.clippyMode);
   const muted = useAssistantStore((s) => s.muted);
-  const collapsed = useAssistantStore((s) => s.collapsed);
 
   useEffect(() => {
     if (!open) return;
@@ -77,19 +76,6 @@ export function SettingsMenu() {
 
             <section className="settings-group">
               <h3>Guide</h3>
-              <label className="settings-row" title="Reduced: she shrinks into a small token but stays clickable.">
-                <span>
-                  <strong>Reduced size</strong>
-                  <small>{collapsed ? "On: compact and out of the way." : "Off: full-size companion."}</small>
-                </span>
-                <input
-                  type="checkbox"
-                  className="switch"
-                  checked={collapsed}
-                  aria-label="Reduced guide size"
-                  onChange={(e) => useAssistantStore.setState({ collapsed: e.target.checked })}
-                />
-              </label>
               <label className="settings-row" title="Silence: she stops speaking on her own and leaves the screen. Use the call-back tab to bring her back.">
                 <span>
                   <strong>Silence guide</strong>
@@ -127,10 +113,10 @@ export function SettingsMenu() {
                   <small>talkative</small>
                 </span>
               </label>
-              <label className="settings-row" title="Bonus: deliberately insistent, like an old Clippy. She guides the exhibits of every room you visit.">
+              <label className="settings-row" title="Bonus mode: she talks much more often and insists on helping. Turn it on to compare with the calm setting.">
                 <span>
                   <strong>Clippy mode</strong>
-                  <small>{clippyMode ? "On: shows each room's exhibits as you enter." : "Off: follows the slider above."}</small>
+                  <small>{clippyMode ? "On: extra, frequent tips." : "Off: follows the slider above."}</small>
                 </span>
                 <input
                   type="checkbox"
