@@ -54,6 +54,8 @@ export interface MuseumObject {
 export interface Sticker {
   id: string;
   asset: string;
+  /** Shown under the slot in the sticker book once collected (before: where it hides). */
+  name?: string;
   surface: SurfaceId;
   x: number;
   y: number;

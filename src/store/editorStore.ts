@@ -23,7 +23,7 @@ export const useEditorStore = create<EditorState>((set) => ({
   tool: "select",
   selectedId: null,
   draggingId: null,
-  stickerAsset: "/stickers/star.svg",
+  stickerAsset: "/stickers/nuitdinfo.svg",
   setEnabled: (enabled) => set({ enabled }),
   setTool: (tool) => set({ tool }),
   select: (selectedId) => set({ selectedId }),

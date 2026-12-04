@@ -6,7 +6,7 @@ import { REWARD_STICKERS } from "@/data/rewards";
 import { isRoom, type Layout } from "../types";
 
 interface Entry {
-  sticker: { id: string; asset: string; rot?: number };
+  sticker: { id: string; asset: string; rot?: number; name?: string };
   where: string;
 }
 
@@ -74,7 +74,7 @@ export function StickerBook({ layout }: { layout: Layout }) {
               <p className="book-page__hint">
                 {found === entries.length
                   ? "Complete! You found every sticker."
-                  : "Stickers hide on walls, floors and behind frames. Tap a frame to peek behind it."}
+                  : "Stickers hide on the walls of the rooms and the hall. Catch the penguin for a bonus one."}
               </p>
             </section>
             <div className="book-cover" aria-hidden>
@@ -98,7 +98,7 @@ export function StickerBook({ layout }: { layout: Layout }) {
                       <div className="book-slot__art">
                         <img src={sticker.asset} alt="" draggable={false} />
                       </div>
-                      <span className="book-slot__where">{where}</span>
+                      <span className="book-slot__where">{has ? (sticker.name ?? where) : where}</span>
                     </li>
                   );
                 })}
