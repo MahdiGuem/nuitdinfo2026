@@ -17,6 +17,8 @@ export interface ScenarioContext {
   previousRoom?: string;
   stickerCount?: number;
   stickerTotal?: number;
+  penguinFound?: number;
+  penguinTotal?: number;
   exhibitTitle?: string;
   exhibitYear?: number;
   funFact?: string;
@@ -40,6 +42,8 @@ export interface Scenario {
   minLevel: Level;
   triggers: AssistantEvent["type"][];
   cooldownMs: number;
+  /** Wait before speaking, so a partner's essential line is not overwritten. */
+  delayMs?: number;
   clippyOnly?: boolean;
   build: (ctx: ScenarioContext) => ScenarioLine | null;
 }
@@ -126,6 +130,32 @@ export const SCENARIOS: Scenario[] = [
       pose: "smiling",
       autoHide: true,
       choices: [{ label: "Guided tour", run: actions.guidedTour }],
+    }),
+  },
+  {
+    id: "penguin-started",
+    minLevel: 2,
+    triggers: ["penguin-started"],
+    cooldownMs: 15000,
+    delayMs: 1200,
+    build: ({ clippy }) => ({
+      text: clippy ? "A PENGUIN in a museum of the future? OF COURSE. I will HELP!" : "A penguin on the loose — that's a new kind of exhibit.",
+      pose: "showing",
+      autoHide: true,
+    }),
+  },
+  {
+    id: "penguin-found",
+    minLevel: 2,
+    triggers: ["penguin-found"],
+    cooldownMs: 9000,
+    delayMs: 900,
+    build: ({ clippy, penguinFound, penguinTotal }) => ({
+      text: clippy
+        ? `We're getting him! Again! AGAIN! ${penguinFound}/${penguinTotal}!`
+        : `Caught him — ${penguinFound}/${penguinTotal}. He's quick for a flightless bird.`,
+      pose: "presenting",
+      autoHide: true,
     }),
   },
   {

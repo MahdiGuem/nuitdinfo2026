@@ -240,6 +240,8 @@ function useGuideEvents(graph: NavGraph) {
         previousRoom: event.type === "room-entered" ? event.previousRoom : undefined,
         stickerCount: event.type === "sticker-collected" ? event.count : undefined,
         stickerTotal: event.type === "sticker-collected" ? event.total : undefined,
+        penguinFound: event.type === "penguin-found" ? event.found : undefined,
+        penguinTotal: event.type === "penguin-found" ? event.total : undefined,
         exhibitTitle: info?.title,
         exhibitYear: info?.year,
         funFact: info?.funFact,
@@ -265,12 +267,18 @@ function useGuideEvents(graph: NavGraph) {
       const line = scenario.build(ctx);
       if (!line) return;
       lastByScenario.current[scenario.id] = now;
-      a().say({
-        ...line,
-        tag: scenario.id,
-        priority: scenario.minLevel === 0 ? "essential" : "hint",
-        pose: line.pose as Pose,
-      });
+      const speak = () => {
+        const current = a();
+        if (current.muted || useBookStore.getState().open || current.tour) return;
+        a().say({
+          ...line,
+          tag: scenario.id,
+          priority: scenario.minLevel === 0 ? "essential" : "hint",
+          pose: line.pose as Pose,
+        });
+      };
+      if (scenario.delayMs) setTimeout(speak, scenario.delayMs);
+      else speak();
     };
     return subscribeAssistantEvents(handle);
   }, [graph]);

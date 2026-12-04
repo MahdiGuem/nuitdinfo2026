@@ -9,6 +9,9 @@ export type AssistantEvent =
   | { type: "sticker-collected"; count: number; total: number }
   | { type: "idle"; count: number }
   | { type: "book-closed" }
+  | { type: "penguin-started" }
+  | { type: "penguin-found"; found: number; total: number }
+  | { type: "penguin-won" }
   | { type: "tour-start" }
   | { type: "tour-end" }
   | { type: "returned" };

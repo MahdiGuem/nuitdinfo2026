@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { nearestNode, pathBetween } from "@/assistant/travel";
+import { emitAssistantEvent } from "@/assistant/events";
 import { hidingSpots, PENGU_H, PENGU_W, type HideSpot } from "@/penguin/spots";
 import { useAssistantStore } from "@/store/assistantStore";
 import { useBookStore } from "@/store/bookStore";
@@ -94,6 +95,7 @@ class Game {
       this.spaceId = here?.spaceId ?? useLayoutStore.getState().layout.hallway.id;
     }
     say("Oh no! It escaped again. We have to catch it!", "showing");
+    emitAssistantEvent({ type: "penguin-started" });
     this.runToNewSpot(2);
     this.raf = requestAnimationFrame(this.tick);
   }
@@ -109,9 +111,11 @@ class Game {
     this.timers.forEach(clearTimeout);
     this.timers = [];
     usePenguinStore.setState({ found, hidingIn: null });
+    emitAssistantEvent({ type: "penguin-found", found, total: PENGU_FINDS_TO_WIN });
 
     if (found >= PENGU_FINDS_TO_WIN) {
       usePenguinStore.setState({ phase: "won" });
+      emitAssistantEvent({ type: "penguin-won" });
       this.mode = "party";
       this.body.classList.add("is-partying");
       // The sticker is a one-time reward: replays just end the chase.
