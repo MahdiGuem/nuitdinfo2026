@@ -76,9 +76,10 @@ export const SCENARIOS: Scenario[] = [
         text: `${base}${jump}${fact}`,
         pose: "showing",
         autoHide: !clippy,
-        choices: clippy && spaceId
-          ? [{ label: "Show me this room's exhibits", run: () => actions.roomTour(spaceId) }]
-          : [{ label: "Guided tour", run: actions.guidedTour }],
+        choices: [
+          ...(spaceId ? [{ label: "Show me this room's exhibits", run: () => actions.roomTour(spaceId) }] : []),
+          { label: "Guided tour", run: actions.guidedTour },
+        ],
       };
     },
   },
