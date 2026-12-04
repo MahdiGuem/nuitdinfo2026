@@ -103,10 +103,10 @@ in the connection form.
 ## 3. Visitor id — how acting tools reach a browser
 
 Read tools work without a visitor. Acting tools need `visitor_id`, a random id generated per
-browser tab and shown by the small **AI** chip at the bottom-right of the museum.
+browser tab and shown by the **MCP** button at the top right of the museum.
 
 1. Open the museum in a browser tab.
-2. Click **AI** → **Copy** next to the visitor id.
+2. Click **MCP** → **Copy** next to the visitor id.
 3. Tell your AI client that id (or let it ask for it), then ask for an action.
 
 The tab publishes a small presence snapshot (room, open exhibit, sticker count) every 1.2 s
@@ -143,7 +143,7 @@ and external AI clients see the same vocabulary.
 Tools have `readOnlyHint` / `destructiveHint` / `idempotentHint` annotations. No tool writes
 files, deletes progress, runs shell commands or fetches arbitrary URLs. Breaking an exhibit is
 explicitly confirmed with `confirm: "BREAK"`, is limited to real non-game objects, and is fully
-reversible with `museum_repair_museum`. The penguin exhibit is protected by a barrier.
+reversible with `museum_repair_museum`. The bat tools unlock only once every sticker is collected. The penguin and the Decathlon products are protected.
 
 ---
 
@@ -178,8 +178,8 @@ Playful acting prompts:
 - **Injection resistance**: tool results are structured data from local JSON. Visitor text is
   never echoed into tool descriptions or prompts; there is no `eval`, shell, filesystem or
   outbound fetch in any tool.
-- **No destructive tools**: acting tools only move the camera / control the tour. A future
-  progress-reset tool would require an explicit confirmation plus MCP elicitation.
+- **Limited destructive tools**: only `museum_break_exhibit` damages anything, it needs `confirm: "BREAK"`,
+  and `museum_repair_museum` undoes it. No tool resets progress.
 
 ---
 

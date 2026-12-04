@@ -6,3 +6,7 @@ next-env.d.ts
 .vercel
 .env*.local
 docs/
+
+# Agent instruction files (next dev may regenerate AGENTS.md)
+AGENTS.md
+CLAUDE.md
