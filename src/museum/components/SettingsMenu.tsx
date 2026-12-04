@@ -1,10 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useAssistantStore, type Intrusion } from "@/store/assistantStore";
+import { INTRUSION_LEVELS, useAssistantStore } from "@/store/assistantStore";
 import { useCollectionStore } from "@/store/collectionStore";
 import { MOVE_MS_MAX, MOVE_MS_MIN, useSettingsStore } from "@/store/settingsStore";
-
-const INTRUSION_LEVELS: Intrusion[] = ["discreet", "balanced", "talkative"];
 
 /** Gear button that opens a full-screen settings menu. */
 export function SettingsMenu() {
@@ -12,6 +10,8 @@ export function SettingsMenu() {
   const { moveMs, animateCamera, setMoveMs, setAnimateCamera } = useSettingsStore();
   const intrusion = useAssistantStore((s) => s.intrusion);
   const clippyMode = useAssistantStore((s) => s.clippyMode);
+  const muted = useAssistantStore((s) => s.muted);
+  const collapsed = useAssistantStore((s) => s.collapsed);
 
   useEffect(() => {
     if (!open) return;
@@ -77,6 +77,32 @@ export function SettingsMenu() {
 
             <section className="settings-group">
               <h3>Guide</h3>
+              <label className="settings-row" title="Reduced: she shrinks into a small token but stays clickable.">
+                <span>
+                  <strong>Reduced size</strong>
+                  <small>{collapsed ? "On: compact and out of the way." : "Off: full-size companion."}</small>
+                </span>
+                <input
+                  type="checkbox"
+                  className="switch"
+                  checked={collapsed}
+                  aria-label="Reduced guide size"
+                  onChange={(e) => useAssistantStore.setState({ collapsed: e.target.checked })}
+                />
+              </label>
+              <label className="settings-row" title="Silence: she stops speaking on her own and leaves the screen. Use the call-back tab to bring her back.">
+                <span>
+                  <strong>Silence guide</strong>
+                  <small>{muted ? "She is quiet and away." : "She can speak and react."}</small>
+                </span>
+                <input
+                  type="checkbox"
+                  className="switch"
+                  checked={muted}
+                  aria-label="Silence guide"
+                  onChange={(e) => (e.target.checked ? useAssistantStore.getState().mute() : useAssistantStore.setState({ muted: false }))}
+                />
+              </label>
               <label
                 className={`settings-row settings-row--stack ${clippyMode ? "is-disabled" : ""}`}
                 title="Discreet: she only speaks when you ask. Balanced: hints at key moments. Talkative: a hint in every room."
