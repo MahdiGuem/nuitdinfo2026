@@ -2,6 +2,7 @@
  * What the assistant does: the three orb actions (take me somewhere, talk, guided tour),
  * presenting an exhibit in close-up, and running a tour.
  */
+import { emitAssistantEvent } from "./events";
 import { getExhibit } from "@/data/exhibits";
 import { PERSPECTIVE } from "@/museum/camera";
 import { focusFor } from "@/museum/focus";
@@ -104,6 +105,7 @@ export function startTour(graph: NavGraph, plan: TourPlan) {
     return;
   }
   useAssistantStore.setState({ tour: { stops: plan.stops, index: -1 } });
+  emitAssistantEvent({ type: "tour-start" });
   a().say({
     text: plan.intro,
     pose: "showing",
@@ -117,6 +119,7 @@ export function startTour(graph: NavGraph, plan: TourPlan) {
 
 export function endTour() {
   useAssistantStore.setState({ tour: null });
+  emitAssistantEvent({ type: "tour-end" });
   a().hush("tour");
   useViewStore.getState().unfocus();
 }
@@ -126,6 +129,7 @@ async function tourStep(graph: NavGraph, index: number) {
   if (!tour) return;
   if (index >= tour.stops.length) {
     useAssistantStore.setState({ tour: null });
+    emitAssistantEvent({ type: "tour-end" });
     useViewStore.getState().unfocus();
     a().say({ text: "That's the end of the tour. Thanks for following me!", pose: "smiling" });
     return;
