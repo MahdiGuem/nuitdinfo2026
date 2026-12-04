@@ -37,7 +37,7 @@ import type { NavGraph } from "../waypoints";
 const VISITOR_KEY = "museum-mcp-visitor";
 const POLL_MS = 1200;
 const DEMO_PROMPT =
-  "Using the museum MCP tools, take me to the 2006–2015 room, open the smartphone close-up and tell me what it is.";
+  "Using the museum MCP tools, take me to the 2046 room, open the crash ship close-up and tell me what it is.";
 
 function visitorId(): string {
   let id = sessionStorage.getItem(VISITOR_KEY) ?? "";

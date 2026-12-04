@@ -151,17 +151,17 @@ reversible with `museum_repair_museum`. The penguin exhibit is protected by a ba
 
 Read-only:
 
-> What inventions from 2006 to 2025 can I visit, and which room holds the mRNA vaccines?
+> What inventions from 2028 to 2040 can I visit, and which room holds the quantum PC?
 
 Acting (after pasting the visitor id):
 
-> Take me to the 2006–2015 room, open the smartphone close-up and tell me what it is.
+> Take me to the 2046 room, open the crash ship close-up and tell me what it is.
 
 > Give me a three-stop energy tour, then stop it when I say so.
 
 Playful acting prompts:
 
-> Crack the smartphone exhibit once with the bat, then repair the whole museum.
+> Crack the deep core drill once with the bat, then repair the whole museum.
 
 > Release the penguin, wait until he hides, catch him, and tell me the score.
 

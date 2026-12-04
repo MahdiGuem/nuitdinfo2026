@@ -325,7 +325,7 @@ export function registerMuseumTools(server: McpServer): void {
       title: "Release the penguin",
       description: description("museum_release_penguin"),
       inputSchema: VisitorInput.extend({
-        objectId: z.string().min(1).max(120).optional().describe("Optional penguin game object id, e.g. y2026-pengu"),
+        objectId: z.string().min(1).max(120).optional().describe("Optional penguin game object id, e.g. y2045-pengu"),
       }),
       annotations: ACT,
     },
@@ -333,7 +333,7 @@ export function registerMuseumTools(server: McpServer): void {
       if (objectId) {
         const object = spaces.flatMap((space) => space.objects).find((item) => item.id === objectId);
         if (!object || !object.game) {
-          return fail(`No penguin game object has id "${objectId ?? ""}". The penguin exhibit id is y2026-pengu.`);
+          return fail(`No penguin game object has id "${objectId ?? ""}". The penguin exhibit id is y2045-pengu.`);
         }
       }
       const snapshot = getVisitor(visitor_id);
