@@ -1101,7 +1101,7 @@ body:has(.settings-screen) .right-hand { visibility: hidden; }
   align-items: flex-end;
   gap: 8px;
 }
-.museum.is-breaking .mcp { opacity: 0.25; pointer-events: none; }
+.museum.is-breaking .mcp { opacity: 1; }
 .mcp__chip {
   min-width: 36px;
   height: 36px;

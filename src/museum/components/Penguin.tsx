@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { nearestNode, pathBetween } from "@/assistant/travel";
 import { emitAssistantEvent } from "@/assistant/events";
-import { registerCatchHook } from "@/penguin/control";
+import { registerCatchHook, setPenguinPosition } from "@/penguin/control";
 import { hidingSpots, PENGU_H, PENGU_W, type HideSpot } from "@/penguin/spots";
 import { useAssistantStore } from "@/store/assistantStore";
 import { useBookStore } from "@/store/bookStore";
@@ -105,6 +105,7 @@ class Game {
 
   dispose() {
     registerCatchHook(null);
+    setPenguinPosition(null);
     cancelAnimationFrame(this.raf);
     this.timers.forEach(clearTimeout);
   }
@@ -229,6 +230,7 @@ class Game {
     // Billboard: always turned toward the camera.
     this.root.style.transform = `translate3d(${this.pos.x}px, 0px, ${this.pos.z}px) rotateY(${yaw}deg)`;
     this.root.classList.toggle("is-hiding", this.mode === "hide");
+    setPenguinPosition({ x: this.pos.x, z: this.pos.z, spaceId: this.spaceId });
     this.raf = requestAnimationFrame(this.tick);
   };
 

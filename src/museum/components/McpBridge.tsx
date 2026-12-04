@@ -4,12 +4,13 @@
  * small presence snapshot, drains commands queued by an AI client and applies them
  * through the very same actions the guide uses. A `?mcp=` deep link works too.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { buildTourPlan } from "@/ai/tourPlanner";
 import { listStickers } from "@/ai/museumCorpus";
 import { endTour, exhibitBubble, startTour } from "@/assistant/actions";
-import { nearestNode, walkTo } from "@/assistant/travel";
+import { nearestNode, wait, walkTo } from "@/assistant/travel";
+import { applyBreak } from "@/break/apply";
 import {
   decodeCommands,
   MuseumCommandSchema,
@@ -20,14 +21,16 @@ import {
 import { PERSPECTIVE } from "@/museum/camera";
 import { floorToWorld } from "@/museum/geometry";
 import { focusFor } from "@/museum/focus";
-import { catchPenguin } from "@/penguin/control";
-import type { MuseumObject } from "@/museum/types";
+import { handGesture } from "@/museum/components/Hands";
+import { catchPenguin, penguinPosition } from "@/penguin/control";
+import type { Layout, MuseumObject, SpaceDef } from "@/museum/types";
 import { closeUpShift, useAssistantStore } from "@/store/assistantStore";
 import { useBookStore } from "@/store/bookStore";
-import { CRACKED, MOUNT_SMASHED, SMASHED, useBreakStore } from "@/store/breakStore";
+import { useBreakStore } from "@/store/breakStore";
 import { useCollectionStore } from "@/store/collectionStore";
 import { findItem, useLayoutStore } from "@/store/layoutStore";
 import { usePenguinStore } from "@/store/penguinStore";
+import { cameraMs } from "@/store/settingsStore";
 import { useViewStore } from "@/store/viewStore";
 import type { NavGraph } from "../waypoints";
 
@@ -64,23 +67,57 @@ function snapshot(graph: NavGraph) {
   });
 }
 
+const SETTLE_MS = 120;
+
+async function revealRoom(graph: NavGraph, roomId: string): Promise<boolean> {
+  const target = graph[`${roomId}-0`]?.id ?? Object.values(graph).find((node) => node.spaceId === roomId)?.id;
+  if (!target) return false;
+  const ok = await walkTo(graph, target);
+  useViewStore.getState().unfocus();
+  await wait(cameraMs() + SETTLE_MS);
+  return ok;
+}
+
+async function revealObject(
+  graph: NavGraph,
+  layout: Layout,
+  objectId: string,
+): Promise<{ object: MuseumObject; space: SpaceDef } | undefined> {
+  const found = findItem(layout, objectId);
+  if (!found || found.kind !== "object") return undefined;
+  const object = found.item as MuseumObject;
+  const focus = focusFor(layout, found.space, object, PERSPECTIVE, closeUpShift());
+  const node = nearestNode(graph, found.space.id, focus.x, focus.z);
+  if (node) await walkTo(graph, node);
+  useViewStore.getState().unfocus();
+  await wait(cameraMs() + SETTLE_MS);
+  return { object, space: found.space };
+}
+
+async function revealPenguin(graph: NavGraph): Promise<boolean> {
+  const p = penguinPosition();
+  if (!p || usePenguinStore.getState().phase === "off") return false;
+  const node = nearestNode(graph, p.spaceId, p.x, p.z);
+  if (node) await walkTo(graph, node);
+  useViewStore.getState().unfocus();
+  await wait(cameraMs() + SETTLE_MS);
+  return true;
+}
+
 export function McpBridge({ graph }: { graph: NavGraph }) {
   const [visitor, setVisitor] = useState("");
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState("");
 
+  const barrierSaid = useRef(0);
   const apply = useCallback(
     async (command: MuseumCommand) => {
       const layout = useLayoutStore.getState().layout;
       const say = useAssistantStore.getState().say;
       switch (command.kind) {
         case "navigate": {
-          const target =
-            graph[`${command.roomId}-0`]?.id ??
-            Object.values(graph).find((node) => node.spaceId === command.roomId)?.id;
-          if (!target) return;
-          if (await walkTo(graph, target)) {
-            say({ text: `An AI asked me to bring you here: ${graph[target].label}.`, priority: "essential" });
+          if (await revealRoom(graph, command.roomId)) {
+            say({ text: `An AI asked me to bring you here.`, priority: "essential" });
           }
           return;
         }
@@ -92,6 +129,7 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
           const target = nearestNode(graph, found.space.id, focus.x, focus.z);
           if (target) await walkTo(graph, target);
           useViewStore.getState().focusOn(object.id, focus);
+          await wait(cameraMs());
           useBookStore.getState().close();
           const bubble = exhibitBubble(object.id);
           if (bubble) say(bubble);
@@ -125,26 +163,22 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
             say({ text: "Nope! The penguin exhibit is protected by a barrier." });
             return;
           }
-          const store = useBreakStore.getState();
-          const level = store.damage[command.objectId] ?? 0;
-          const max = object.surface === "floor" ? MOUNT_SMASHED : SMASHED;
-          const next = Math.min(level + 1, max);
-          if (next <= level) return;
-          store.damageTo(command.objectId, next);
-          say({
-            text:
-              next === CRACKED
-                ? "Crack! That exhibit will need repair."
-                : next === SMASHED
-                  ? "Smash! One of a kind… gone."
-                  : "Even the stand gave way.",
-          });
+          // Reveal the target in its room first, then hit it like a player swing.
+          await revealObject(graph, layout, command.objectId);
+          useViewStore.getState().unfocus();
+          await wait(cameraMs());
+          handGesture("swing");
+          const result = applyBreak(command.objectId, barrierSaid);
+          if (result.ok && result.kind === "cracked") say({ text: "Crack! That exhibit will need repair." });
+          else if (result.ok && result.kind === "mount") say({ text: "Even the stand gave way." });
+          // "smashed" already speaks through applyBreak's own reaction.
           return;
         }
         case "repair": {
           const store = useBreakStore.getState();
           store.setActive(false);
           store.repairAll();
+          useViewStore.getState().unfocus();
           say({ text: "All better — every exhibit is repaired." });
           return;
         }
@@ -162,12 +196,18 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
           }
           let origin: { x: number; z: number; spaceId: string } | undefined;
           if (command.objectId) {
-            const found = findItem(layout, command.objectId);
-            if (found?.kind === "object") {
-              const object = found.item as MuseumObject;
+            const revealed = await revealObject(graph, layout, command.objectId);
+            if (revealed && revealed.object.game === "penguin") {
+              const object = revealed.object;
+              // Show the stand, then pop him out of it.
+              const focus = focusFor(layout, revealed.space, object, PERSPECTIVE, closeUpShift());
+              useViewStore.getState().focusOn(object.id, focus);
+              await wait(cameraMs());
               if (object.surface === "floor") {
-                origin = { ...floorToWorld(layout, found.space, object.x, object.y), spaceId: found.space.id };
+                origin = { ...floorToWorld(layout, revealed.space, object.x, object.y), spaceId: revealed.space.id };
               }
+              useViewStore.getState().unfocus();
+              await wait(cameraMs());
             }
           }
           penguin.start(origin);
@@ -179,12 +219,13 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
             say({ text: "There's no penguin chase running right now." });
             return;
           }
-          // He can jump away between the tool call and the catch: retry briefly
-          // through the game's direct hook rather than a click break mode swallows.
+          // Walk to where he is hiding so the catch is visible, then try.
+          await revealPenguin(graph);
           let caught = false;
-          for (let i = 0; i < 30 && !caught; i += 1) {
-            if (usePenguinStore.getState().hidingIn) caught = catchPenguin();
-            if (!caught) await new Promise((resolve) => setTimeout(resolve, 400));
+          for (let i = 0; i < 4 && !caught; i += 1) {
+            const penguin = usePenguinStore.getState();
+            if (penguin.phase === "hiding" && penguin.hidingIn) caught = catchPenguin();
+            if (!caught) await wait(400);
           }
           if (!caught) say({ text: "He slipped away before I could catch him — ask again when he's hiding." });
           return;
