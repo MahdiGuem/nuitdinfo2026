@@ -9,14 +9,8 @@ import { emitAssistantEvent } from "@/assistant/events";
 
 export type Pose = "smiling" | "talking" | "presenting" | "thinking" | "showing";
 
-/** Sprite files (public/assistant). Change the extension here if the art isn't PNG. */
-export const SPRITES: Record<Pose, string> = {
-  smiling: "/assistant/smiling.png",
-  talking: "/assistant/talking.png",
-  presenting: "/assistant/presenting.png",
-  thinking: "/assistant/thinking.png",
-  showing: "/assistant/showing.png",
-};
+/** Face expression (eyes + mouth combination, see Hologram.tsx). Defaults from the pose. */
+export type Mood = "happy" | "neutral" | "thinking" | "confused" | "surprised" | "angry" | "sad" | "dizzy";
 
 export interface Choice {
   label: string;
@@ -32,8 +26,10 @@ export interface Bubble {
   text: string;
   /** "hint" bubbles are skipped in Discreet mode; answers/tour steps are always shown. */
   priority?: "essential" | "hint";
-  /** Pose once she has finished talking. Default: smiling. */
+  /** Pose once she has finished talking. Default: smiling. "presenting"/"showing" hold a hand out. */
   pose?: Pose;
+  /** Face expression; defaults from the pose. */
+  mood?: Mood;
   /** Buttons shown under the text once it is fully typed. */
   choices?: Choice[];
   /** Text field (with optional quick-pick suggestions) shown under the text. */

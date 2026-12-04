@@ -33,6 +33,8 @@ export function LeftHand() {
     >
       <img className="left-hand__open" src={HANDS.leftOpen} alt="" draggable={false} />
       <img className="left-hand__closed" src={HANDS.leftClosed} alt="" draggable={false} />
+      {/* Hologram projector glow rising from the device on the palm. */}
+      <span className="left-hand__beam" aria-hidden />
     </button>
   );
 }

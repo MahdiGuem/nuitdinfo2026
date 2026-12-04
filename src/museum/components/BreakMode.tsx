@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { shake, crumble, shatter } from "@/break/shatter";
 import { sfx } from "@/break/sfx";
-import { useAssistantStore } from "@/store/assistantStore";
+import { useAssistantStore, type Mood } from "@/store/assistantStore";
 import { CRACKED, MOUNT_SMASHED, SMASHED, useBreakStore } from "@/store/breakStore";
 import { findItem, useLayoutStore } from "@/store/layoutStore";
 import { useViewStore } from "@/store/viewStore";
@@ -13,11 +13,11 @@ import type { MuseumObject } from "../types";
 export const BAT_SPRITE = "/bat/bat.svg";
 
 /** The guide's reactions, by number of objects smashed. */
-const REACTIONS: Record<number, string> = {
-  1: "Hey! That was a priceless artifact!",
-  3: "Please… these are one of a kind!",
-  6: "I'll just… look the other way.",
-  10: "There goes the museum's budget.",
+const REACTIONS: Record<number, [string, Mood]> = {
+  1: ["Hey! That was a priceless artifact!", "surprised"],
+  3: ["Please… these are one of a kind!", "angry"],
+  6: ["I'll just… look the other way.", "sad"],
+  10: ["There goes the museum's budget.", "dizzy"],
 };
 
 /**
@@ -82,7 +82,7 @@ function hit(target: HTMLElement, barrierSaid: { current: number }) {
     }
     if (Date.now() - barrierSaid.current > 5000) {
       barrierSaid.current = Date.now();
-      useAssistantStore.getState().say({ text: "Nope! The penguin is protected by a barrier.", pose: "showing" });
+      useAssistantStore.getState().say({ text: "Nope! The penguin is protected by a barrier.", pose: "showing", mood: "happy" });
     }
     return;
   }
@@ -104,7 +104,7 @@ function hit(target: HTMLElement, barrierSaid: { current: number }) {
     if (stage) shake(stage, 8);
     store.damageTo(obj.id, SMASHED);
     const line = REACTIONS[useBreakStore.getState().smashed];
-    if (line) useAssistantStore.getState().say({ text: line, pose: "thinking" });
+    if (line) useAssistantStore.getState().say({ text: line[0], mood: line[1] });
     return;
   }
 

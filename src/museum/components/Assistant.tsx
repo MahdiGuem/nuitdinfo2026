@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { exhibitBubble, guidedTour, takeMeSomewhere, talk } from "@/assistant/actions";
-import { INTRUSION_LEVELS, SPRITES, useAssistantStore, type Bubble, type Pose } from "@/store/assistantStore";
+import { INTRUSION_LEVELS, useAssistantStore, type Bubble, type Pose } from "@/store/assistantStore";
 import { SCENARIOS, type Level, type ScenarioContext } from "@/assistant/lines";
 import { emitAssistantEvent, subscribeAssistantEvents, type AssistantEvent } from "@/assistant/events";
 import { startTour } from "@/assistant/actions";
@@ -14,6 +14,7 @@ import type { MuseumObject } from "@/museum/types";
 import { useViewStore } from "@/store/viewStore";
 import type { NavGraph } from "../waypoints";
 import { LeftHand } from "./Hands";
+import { Hologram, preloadHologram } from "./Hologram";
 
 const TYPE_MS = 22;
 const a = useAssistantStore.getState;
@@ -25,7 +26,6 @@ const a = useAssistantStore.getState;
 export function Assistant({ graph }: { graph: NavGraph }) {
   const muted = useAssistantStore((s) => s.muted);
   const clippyMode = useAssistantStore((s) => s.clippyMode);
-  const collapsed = useAssistantStore((s) => s.collapsed);
   const orbsOpen = useAssistantStore((s) => s.orbsOpen);
   const bubble = useAssistantStore((s) => s.bubble);
   const thinking = useAssistantStore((s) => s.thinking);
@@ -58,7 +58,9 @@ export function Assistant({ graph }: { graph: NavGraph }) {
     return () => clearTimeout(t);
   }, [autoHide, typing, thinking, lineId, text]);
 
-  const pose: Pose = thinking ? "thinking" : typing ? "talking" : (bubble?.pose ?? "smiling");
+  // Her pose for the current line (kept while she talks, so presenting an exhibit holds the hand out the whole time).
+  const pose: Pose = thinking ? "thinking" : (bubble?.pose ?? "smiling");
+  useEffect(preloadHologram, []);
 
   const pick = (run: () => void) => {
     a().setOrbs(false);
@@ -77,17 +79,9 @@ export function Assistant({ graph }: { graph: NavGraph }) {
       {/* Clicking anywhere else folds the orbs back. */}
       {orbsOpen && <div className="assistant-catcher" onPointerDown={() => a().setOrbs(false)} />}
 
-      <div className={`assistant ${muted ? "is-away" : ""} ${orbsOpen ? "is-menu" : ""} ${collapsed ? "is-compact" : ""}`} aria-hidden={muted}>
+      <div className={`assistant ${muted ? "is-away" : ""} ${orbsOpen ? "is-menu" : ""}`} aria-hidden={muted}>
         <button className="assistant__body" onClick={() => a().setOrbs(!orbsOpen)} aria-label="Your guide" tabIndex={muted ? -1 : 0}>
-          <Sprite pose={pose} talking={typing} />
-        </button>
-        <button
-          className="assistant__expand"
-          onClick={() => useAssistantStore.setState({ collapsed: !collapsed })}
-          aria-label={collapsed ? "Expand guide" : "Reduce guide"}
-          title={collapsed ? "Expand guide" : "Reduce guide"}
-        >
-          {collapsed ? "+" : "–"}
+          <Hologram pose={pose} mood={thinking ? undefined : bubble?.mood} talking={typing} presenting={orbsOpen} />
         </button>
 
         <div className={`assistant__orbs ${orbsOpen ? "is-open" : ""}`}>
@@ -159,34 +153,6 @@ function SpeechBubble({ bubble, shown, typing, thinking, skip }: { bubble: Bubbl
             </button>
           </form>
         </>
-      )}
-    </div>
-  );
-}
-
-/** All poses stacked (preloaded, instant swaps). A drawn placeholder stands in for missing art. */
-function Sprite({ pose, talking }: { pose: Pose; talking: boolean }) {
-  const [missing, setMissing] = useState<Record<string, boolean>>({});
-  return (
-    <div className={`sprite ${talking ? "is-talking" : ""}`}>
-      {(Object.keys(SPRITES) as Pose[]).map((p) =>
-        missing[p] ? null : (
-          <img
-            key={p}
-            src={SPRITES[p]}
-            alt=""
-            draggable={false}
-            className={p === pose ? "is-active" : ""}
-            onError={() => setMissing((m) => ({ ...m, [p]: true }))}
-          />
-        ),
-      )}
-      {missing[pose] && (
-        <div className={`sprite__placeholder sprite__placeholder--${pose}`}>
-          <span className="sprite__eyes" />
-          <span className="sprite__mouth" />
-          <small>{pose}</small>
-        </div>
       )}
     </div>
   );
