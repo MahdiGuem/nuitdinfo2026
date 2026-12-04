@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { nearestNode, pathBetween } from "@/assistant/travel";
 import { emitAssistantEvent } from "@/assistant/events";
+import { registerCatchHook } from "@/penguin/control";
 import { hidingSpots, PENGU_H, PENGU_W, type HideSpot } from "@/penguin/spots";
 import { useAssistantStore } from "@/store/assistantStore";
 import { useBookStore } from "@/store/bookStore";
@@ -99,15 +100,17 @@ class Game {
     emitAssistantEvent({ type: "penguin-started" });
     this.runToNewSpot(2);
     this.raf = requestAnimationFrame(this.tick);
+    registerCatchHook(() => this.click());
   }
 
   dispose() {
+    registerCatchHook(null);
     cancelAnimationFrame(this.raf);
     this.timers.forEach(clearTimeout);
   }
 
-  click() {
-    if (this.mode !== "hide") return;
+  click(): boolean {
+    if (this.mode !== "hide") return false;
     handGesture("poke");
     const found = usePenguinStore.getState().found + 1;
     this.timers.forEach(clearTimeout);
@@ -133,7 +136,7 @@ class Game {
         if (firstWin) useBookStore.getState().show(PENGU_STICKER_ID);
         usePenguinStore.getState().stop();
       });
-      return;
+      return true;
     }
 
     say(found === 1 ? "Found him! He's off again…" : `Found him again! ${found}/${PENGU_FINDS_TO_WIN}. One more time!`, "presenting");
@@ -143,6 +146,7 @@ class Game {
       this.body.classList.remove("is-jumping");
       this.runToNewSpot(Math.random() < 0.5 ? 1 : 0);
     });
+    return true;
   }
 
   private later(ms: number, fn: () => void) {

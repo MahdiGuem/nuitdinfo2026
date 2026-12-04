@@ -20,6 +20,7 @@ import {
 import { PERSPECTIVE } from "@/museum/camera";
 import { floorToWorld } from "@/museum/geometry";
 import { focusFor } from "@/museum/focus";
+import { catchPenguin } from "@/penguin/control";
 import type { MuseumObject } from "@/museum/types";
 import { closeUpShift, useAssistantStore } from "@/store/assistantStore";
 import { useBookStore } from "@/store/bookStore";
@@ -174,16 +175,18 @@ export function McpBridge({ graph }: { graph: NavGraph }) {
           return;
         }
         case "catch-penguin": {
-          const penguin = usePenguinStore.getState();
-          if (penguin.phase === "off") {
+          if (usePenguinStore.getState().phase === "off") {
             say({ text: "There's no penguin chase running right now." });
             return;
           }
-          if (!penguin.hidingIn) {
-            say({ text: "He's still running — I'll catch him once he hides." });
-            return;
+          // He can jump away between the tool call and the catch: retry briefly
+          // through the game's direct hook rather than a click break mode swallows.
+          let caught = false;
+          for (let i = 0; i < 16 && !caught; i += 1) {
+            if (usePenguinStore.getState().hidingIn) caught = catchPenguin();
+            if (!caught) await new Promise((resolve) => setTimeout(resolve, 400));
           }
-          document.querySelector<HTMLElement>(".pengu")?.click();
+          if (!caught) say({ text: "He slipped away before I could catch him — ask again when he's hiding." });
           return;
         }
         case "stop-penguin":
