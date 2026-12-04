@@ -50,7 +50,7 @@ export function takeMeSomewhere(graph: NavGraph) {
     choices: places.map((p) => ({
       label: p.name,
       run: async () => {
-        a().say({ text: `Follow me!`, pose: "showing", autoHide: false, tag: "walk", priority: "hint" });
+        a().say({ text: `Follow me!`, pose: "showing", autoHide: false, tag: "walk" });
         const arrived = await walkTo(graph, p.id);
         // Don't overwrite a context hint (e.g. the room's exhibit guide) with a generic arrival line.
         if (arrived && a().bubble?.tag !== "hint") {
