@@ -211,6 +211,7 @@ function usePresentExhibits() {
 /** One subscriber turns real app events into graded, fun interventions. */
 function useGuideEvents(graph: NavGraph) {
   const seen = useRef<Set<string>>(new Set());
+  const idleCount = useRef(0);
   const clippyMode = useAssistantStore((s) => s.clippyMode);
 
   useEffect(() => {
@@ -307,7 +308,10 @@ function useGuideEvents(graph: NavGraph) {
     let timer: ReturnType<typeof setTimeout>;
     const reset = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => emitAssistantEvent({ type: "idle" }), clippyMode ? 12000 : 25000);
+      timer = setTimeout(() => {
+        idleCount.current += 1;
+        emitAssistantEvent({ type: "idle", count: idleCount.current - 1 });
+      }, clippyMode ? 12000 : 25000);
     };
     const events = ["pointermove", "keydown", "wheel", "touchstart"];
     reset();

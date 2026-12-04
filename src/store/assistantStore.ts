@@ -5,6 +5,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { TourStop } from "@/assistant/api";
+import { emitAssistantEvent } from "@/assistant/events";
 
 export type Pose = "smiling" | "talking" | "presenting" | "thinking" | "showing";
 
@@ -121,7 +122,7 @@ export const useAssistantStore = create<AssistantState>()(
       mute: () => set({ muted: true, orbsOpen: false, bubble: null, thinking: false, tour: null }),
       callBack: () => {
         set({ muted: false });
-        get().say({ text: "I'm back! Click me whenever you need me." });
+        emitAssistantEvent({ type: "returned" });
       },
     }),
     {

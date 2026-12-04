@@ -7,9 +7,12 @@ export type AssistantEvent =
   | { type: "room-entered"; label: string; spaceId: string }
   | { type: "exhibit-focused"; objectId: string }
   | { type: "sticker-collected"; count: number; total: number }
-  | { type: "idle" }
+  | { type: "idle"; count: number }
+  | { type: "era-jump"; from: string; to: string }
+  | { type: "book-closed" }
   | { type: "tour-start" }
-  | { type: "tour-end" };
+  | { type: "tour-end" }
+  | { type: "returned" };
 
 type Listener = (event: AssistantEvent) => void;
 const listeners = new Set<Listener>();
