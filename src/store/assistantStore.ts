@@ -23,6 +23,7 @@ export interface Choice {
 }
 
 export type Intrusion = "discreet" | "balanced" | "talkative";
+export const INTRUSION_LEVELS: Intrusion[] = ["discreet", "balanced", "talkative"];
 
 export interface Bubble {
   /** Bold line above the text (e.g. exhibit title). */
@@ -44,17 +45,21 @@ export interface Bubble {
 
 interface AssistantState {
   muted: boolean;
+  /** Compact visual footprint. Persisted. */
+  collapsed: boolean;
   /** How often she speaks on her own. Persisted. */
   intrusion: Intrusion;
   /** Bonus: deliberately insistent "Clippy mode" for comparison. Persisted. */
   clippyMode: boolean;
+  /** Last unsolicited hint, for cooldown (not persisted). */
+  lastHintAt: number;
   orbsOpen: boolean;
   bubble: Bubble | null;
   thinking: boolean;
   /** Increments with every line, so the typewriter restarts even for identical text. */
   lineId: number;
   tour: { stops: TourStop[]; index: number } | null;
-  /** Say something (ignored while muted). */
+  /** Say something (ignored while muted). Hints are gated by intrusion + cooldown. */
   say: (b: Bubble | string) => void;
   /** Thinking pose with an optional "hmm…" line, until the next `say`. */
   think: (text?: string) => void;
@@ -67,12 +72,21 @@ interface AssistantState {
   callBack: () => void;
 }
 
+/** Cooldown between unsolicited hints. Essential lines always pass. */
+export function hintCooldownMs(): number {
+  const s = useAssistantStore.getState();
+  if (s.clippyMode) return 3000;
+  return s.intrusion === "talkative" ? 6000 : 12000;
+}
+
 export const useAssistantStore = create<AssistantState>()(
   persist(
     (set, get) => ({
       muted: false,
+      collapsed: false,
       intrusion: "balanced",
       clippyMode: false,
+      lastHintAt: 0,
       orbsOpen: false,
       bubble: null,
       thinking: false,
@@ -83,8 +97,15 @@ export const useAssistantStore = create<AssistantState>()(
         const st = get();
         if (st.muted) return;
         const bubble: Bubble = typeof b === "string" ? { text: b } : b;
-        const level: Intrusion = st.clippyMode ? "talkative" : st.intrusion;
-        if (bubble.priority === "hint" && level === "discreet") return;
+        if (bubble.priority === "hint") {
+          const level = INTRUSION_LEVELS.indexOf(st.clippyMode ? "talkative" : st.intrusion);
+          if (level === 0) return;
+          const now = Date.now();
+          const cooldown = st.clippyMode ? 3000 : st.intrusion === "talkative" ? 6000 : 12000;
+          if (now - st.lastHintAt < cooldown) return;
+          set({ lastHintAt: now, bubble, thinking: false, lineId: st.lineId + 1 });
+          return;
+        }
         set({ bubble, thinking: false, lineId: st.lineId + 1 });
       },
       think: (text = "Hmm…") => {
@@ -106,7 +127,7 @@ export const useAssistantStore = create<AssistantState>()(
     {
       name: "museum-assistant",
       version: 1,
-      partialize: (s) => ({ muted: s.muted, intrusion: s.intrusion, clippyMode: s.clippyMode }),
+      partialize: (s) => ({ muted: s.muted, collapsed: s.collapsed, intrusion: s.intrusion, clippyMode: s.clippyMode }),
     },
   ),
 );
