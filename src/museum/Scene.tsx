@@ -13,6 +13,7 @@ import { BreakMode } from "./components/BreakMode";
 import { RightHand } from "./components/Hands";
 import { Hud } from "./components/Hud";
 import { Penguin } from "./components/Penguin";
+import { McpBridge } from "./components/McpBridge";
 import { InspectPanel } from "./components/InspectPanel";
 import { SpaceView } from "./components/SpaceView";
 import { StickerBook } from "./components/StickerBook";
@@ -87,6 +88,7 @@ export default function Scene() {
         </>
       )}
       <StickerBook layout={layout} />
+      {!editing && <McpBridge graph={graph} />}
     </div>
   );
 }

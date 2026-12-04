@@ -1089,3 +1089,62 @@ input[type="range"]:disabled { cursor: default; }
 /* The settings screen sits in the HUD layer; keep the guide and hands from floating over it. */
 body:has(.settings-screen) .assistant-layer,
 body:has(.settings-screen) .right-hand { visibility: hidden; }
+
+/* ───────── MCP: connect an external AI ───────── */
+.mcp {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.museum.is-breaking .mcp { opacity: 0.25; pointer-events: none; }
+.mcp__chip {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.mcp__chip:hover, .mcp__chip[aria-expanded="true"] { border-color: var(--accent); }
+.mcp__panel {
+  width: min(340px, calc(100vw - 28px));
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+}
+.mcp__panel strong { display: block; margin-bottom: 6px; }
+.mcp__panel p { margin: 6px 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.mcp__row { display: flex; gap: 6px; align-items: stretch; }
+.mcp__row code {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.mcp__prompt { max-height: 90px; overflow: auto; }
+.mcp__row button {
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.mcp__row button:hover { border-color: var(--accent); }
