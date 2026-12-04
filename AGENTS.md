@@ -108,7 +108,7 @@ public/objects/               exhibit pictures (`MuseumObject.asset`; transparen
 
 ## Git
 
-- Remote: `https://github.com/MahdiGuem/nuitdinfo20226.git`, branch `main`.
+- Remote: `https://github.com/MahdiGuem/nuitdinfo2026.git`, branch `main`.
 - **No `Co-Authored-By` / AI attribution trailers in commit messages.**
 
 ### Commits
