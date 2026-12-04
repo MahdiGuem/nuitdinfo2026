@@ -1,6 +1,6 @@
 /**
  * Guide mascot state: what she says (speech bubble), her pose, the orb menu, mute, guided tour.
- * Only `muted` is persisted.
+ * `muted`, `intrusion` and `clippyMode` are persisted to localStorage.
  */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -22,10 +22,14 @@ export interface Choice {
   run: () => void;
 }
 
+export type Intrusion = "discreet" | "balanced" | "talkative";
+
 export interface Bubble {
   /** Bold line above the text (e.g. exhibit title). */
   title?: string;
   text: string;
+  /** "hint" bubbles are skipped in Discreet mode; answers/tour steps are always shown. */
+  priority?: "essential" | "hint";
   /** Pose once she has finished talking. Default: smiling. */
   pose?: Pose;
   /** Buttons shown under the text once it is fully typed. */
@@ -40,6 +44,10 @@ export interface Bubble {
 
 interface AssistantState {
   muted: boolean;
+  /** How often she speaks on her own. Persisted. */
+  intrusion: Intrusion;
+  /** Bonus: deliberately insistent "Clippy mode" for comparison. Persisted. */
+  clippyMode: boolean;
   orbsOpen: boolean;
   bubble: Bubble | null;
   thinking: boolean;
@@ -63,6 +71,8 @@ export const useAssistantStore = create<AssistantState>()(
   persist(
     (set, get) => ({
       muted: false,
+      intrusion: "balanced",
+      clippyMode: false,
       orbsOpen: false,
       bubble: null,
       thinking: false,
@@ -70,8 +80,12 @@ export const useAssistantStore = create<AssistantState>()(
       tour: null,
 
       say: (b) => {
-        if (get().muted) return;
-        set({ bubble: typeof b === "string" ? { text: b } : b, thinking: false, lineId: get().lineId + 1 });
+        const st = get();
+        if (st.muted) return;
+        const bubble: Bubble = typeof b === "string" ? { text: b } : b;
+        const level: Intrusion = st.clippyMode ? "talkative" : st.intrusion;
+        if (bubble.priority === "hint" && level === "discreet") return;
+        set({ bubble, thinking: false, lineId: st.lineId + 1 });
       },
       think: (text = "Hmm…") => {
         if (get().muted) return;
@@ -89,7 +103,11 @@ export const useAssistantStore = create<AssistantState>()(
         get().say({ text: "I'm back! Click me whenever you need me." });
       },
     }),
-    { name: "museum-assistant", version: 1, partialize: (s) => ({ muted: s.muted }) },
+    {
+      name: "museum-assistant",
+      version: 1,
+      partialize: (s) => ({ muted: s.muted, intrusion: s.intrusion, clippyMode: s.clippyMode }),
+    },
   ),
 );
 
@@ -98,3 +116,9 @@ export const useAssistantStore = create<AssistantState>()(
  * right of center when the assistant talks from the bottom-left.
  */
 export const closeUpShift = () => (useAssistantStore.getState().muted ? 170 : -150);
+
+/** Clippy mode overrides the chosen level so the comparison is obvious. */
+export const effectiveIntrusion = (): Intrusion => {
+  const s = useAssistantStore.getState();
+  return s.clippyMode ? "talkative" : s.intrusion;
+};

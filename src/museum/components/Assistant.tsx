@@ -1,7 +1,12 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { exhibitBubble, guidedTour, takeMeSomewhere, talk } from "@/assistant/actions";
-import { SPRITES, useAssistantStore, type Bubble, type Pose } from "@/store/assistantStore";
+import { SPRITES, effectiveIntrusion, useAssistantStore, type Bubble, type Pose } from "@/store/assistantStore";
+import { startTour } from "@/assistant/actions";
+import { EXHIBITS } from "@/data/exhibits";
+import { useLayoutStore } from "@/store/layoutStore";
+import { allSpaces } from "@/museum/geometry";
+import type { MuseumObject } from "@/museum/types";
 import { useViewStore } from "@/store/viewStore";
 import type { NavGraph } from "../waypoints";
 
@@ -14,6 +19,7 @@ const a = useAssistantStore.getState;
  */
 export function Assistant({ graph }: { graph: NavGraph }) {
   const muted = useAssistantStore((s) => s.muted);
+  const clippyMode = useAssistantStore((s) => s.clippyMode);
   const orbsOpen = useAssistantStore((s) => s.orbsOpen);
   const bubble = useAssistantStore((s) => s.bubble);
   const thinking = useAssistantStore((s) => s.thinking);
@@ -22,12 +28,17 @@ export function Assistant({ graph }: { graph: NavGraph }) {
 
   usePresentExhibits();
   useGreeting();
+  useRoomHints(graph);
 
-  // Typewriter: reveal the line letter by letter.
+  // Typewriter, unless the visitor asked for reduced motion: show the whole line instantly.
   const text = bubble?.text ?? "";
   useEffect(() => {
     setShown(0);
     if (!text) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setShown(text.length);
+      return;
+    }
     const t = setInterval(() => setShown((n) => (n >= text.length ? (clearInterval(t), n) : n + 1)), TYPE_MS);
     return () => clearInterval(t);
   }, [lineId, text]);
@@ -104,7 +115,7 @@ function SpeechBubble({ bubble, shown, typing, thinking, skip }: { bubble: Bubbl
         ×
       </button>
       {bubble.title && <strong className="assistant__title">{bubble.title}</strong>}
-      <p>
+      <p aria-live="polite">
         {bubble.text.slice(0, shown)}
         {thinking && !typing && <span className="assistant__dots" aria-label="thinking" />}
       </p>
@@ -182,10 +193,60 @@ function usePresentExhibits() {
   }, [inspectedId]);
 }
 
+/** Talkative / Clippy mode: a gentle hint on entering a room. Discreet mode stays quiet. */
+function useRoomHints(graph: NavGraph) {
+  const nodeId = useViewStore((s) => s.nodeId);
+  const last = useRef("");
+  useEffect(() => {
+    if (!nodeId || last.current === nodeId) return;
+    last.current = nodeId;
+    if (effectiveIntrusion() !== "talkative" || a().tour || a().muted) return;
+    const node = graph[nodeId];
+    if (!node || node.id.startsWith("hall-")) return;
+    const clippy = a().clippyMode;
+    const text = clippy
+      ? `Ooh, ${node.label}! Let me show you EVERY exhibit in here!`
+      : `You're in ${node.label}. Want me to talk you through it?`;
+    const choice = clippy
+      ? {
+          label: "Show me this room's exhibits",
+          run: () => {
+            const stops = roomStops(node.spaceId);
+            if (stops.length) startTour(graph, { intro: `Here's everything in ${node.label}.`, stops });
+          },
+        }
+      : { label: "Guided tour", run: () => guidedTour(graph) };
+    // Clippy's room guide stays until the visitor acts on it.
+    a().say({ text, tag: "hint", priority: "hint", autoHide: !clippy, choices: [choice] });
+  }, [nodeId, graph]);
+}
+
+/** Real exhibits in one room, deduped, as a room-local tour. */
+function roomStops(spaceId: string) {
+  const layout = useLayoutStore.getState().layout;
+  const space = allSpaces(layout).find((s) => s.id === spaceId);
+  if (!space) return [];
+  const seen = new Set<string>();
+  const stops: Array<{ objectId: string; line: string }> = [];
+  for (const object of space.objects as MuseumObject[]) {
+    const ex = EXHIBITS[object.exhibit];
+    if (!ex || seen.has(ex.id)) continue;
+    seen.add(ex.id);
+    stops.push({ objectId: object.id, line: `${ex.title} (${ex.year}). ${ex.tagline} ${ex.description}`.trim() });
+  }
+  return stops;
+}
+
 function useGreeting() {
   useEffect(() => {
     const t = setTimeout(() => {
-      if (!a().bubble) a().say({ text: "Welcome to 2046! I'm your guide. Click me if you need anything." });
+      if (!a().bubble) {
+        a().say({
+          text: a().clippyMode
+            ? "Welcome to 2046! I'm your guide, and I will be talking all night!"
+            : "Welcome to 2046! I'm your guide. Click me if you need anything.",
+        });
+      }
     }, 900);
     return () => clearTimeout(t);
   }, []);

@@ -911,3 +911,21 @@ img { display: block; }
 }
 .pengu__body.is-partying { animation: pengu-party 500ms ease-in-out infinite alternate; }
 @keyframes pengu-party { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-50px) rotate(8deg); } }
+
+/* Assistant accessibility: visible keyboard focus + reduced motion. */
+.assistant button:focus-visible,
+.assistant-callback:focus-visible,
+.assistant__ask input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant *,
+  .assistant-callback *,
+  .assistant-catcher {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+

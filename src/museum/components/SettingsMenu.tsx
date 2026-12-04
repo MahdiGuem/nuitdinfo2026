@@ -1,12 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useAssistantStore, type Intrusion } from "@/store/assistantStore";
 import { useCollectionStore } from "@/store/collectionStore";
 import { MOVE_MS_MAX, MOVE_MS_MIN, useSettingsStore } from "@/store/settingsStore";
+
+const INTRUSION_LEVELS: Intrusion[] = ["discreet", "balanced", "talkative"];
 
 /** Gear button that opens a full-screen settings menu. */
 export function SettingsMenu() {
   const [open, setOpen] = useState(false);
   const { moveMs, animateCamera, setMoveMs, setAnimateCamera } = useSettingsStore();
+  const intrusion = useAssistantStore((s) => s.intrusion);
+  const clippyMode = useAssistantStore((s) => s.clippyMode);
 
   useEffect(() => {
     if (!open) return;
@@ -67,6 +72,47 @@ export function SettingsMenu() {
                   <small>slow</small>
                   <small>fast</small>
                 </span>
+              </label>
+            </section>
+
+            <section className="settings-group">
+              <h3>Guide</h3>
+              <label
+                className={`settings-row settings-row--stack ${clippyMode ? "is-disabled" : ""}`}
+                title="Discreet: she only speaks when you ask. Balanced: hints at key moments. Talkative: a hint in every room."
+              >
+                <span>
+                  <strong>How talkative</strong>
+                  <small>{clippyMode ? "Clippy mode is on, so she is always talkative." : INTRUSION_LEVELS[INTRUSION_LEVELS.indexOf(intrusion)]}</small>
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={2}
+                  step={1}
+                  value={INTRUSION_LEVELS.indexOf(intrusion)}
+                  disabled={clippyMode}
+                  aria-label="Guide talkativeness"
+                  onChange={(e) => useAssistantStore.setState({ intrusion: INTRUSION_LEVELS[Number(e.target.value)] })}
+                />
+                <span className="settings-scale">
+                  <small>discreet</small>
+                  <small>balanced</small>
+                  <small>talkative</small>
+                </span>
+              </label>
+              <label className="settings-row" title="Bonus: deliberately insistent, like an old Clippy. She guides the exhibits of every room you visit.">
+                <span>
+                  <strong>Clippy mode</strong>
+                  <small>{clippyMode ? "On: shows each room's exhibits as you enter." : "Off: follows the slider above."}</small>
+                </span>
+                <input
+                  type="checkbox"
+                  className="switch"
+                  checked={clippyMode}
+                  aria-label="Clippy mode"
+                  onChange={(e) => useAssistantStore.setState({ clippyMode: e.target.checked })}
+                />
               </label>
             </section>
 

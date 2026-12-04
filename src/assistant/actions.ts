@@ -49,9 +49,12 @@ export function takeMeSomewhere(graph: NavGraph) {
     choices: places.map((p) => ({
       label: p.name,
       run: async () => {
-        a().say({ text: `Follow me!`, pose: "showing", autoHide: false, tag: "walk" });
+        a().say({ text: `Follow me!`, pose: "showing", autoHide: false, tag: "walk", priority: "hint" });
         const arrived = await walkTo(graph, p.id);
-        if (arrived) a().say({ text: `Here we are: ${p.name}.`, pose: "presenting" });
+        // Don't overwrite a context hint (e.g. the room's exhibit guide) with a generic arrival line.
+        if (arrived && a().bubble?.tag !== "hint") {
+          a().say({ text: `Here we are: ${p.name}.`, pose: "presenting", priority: "hint" });
+        }
         else a().hush("walk");
       },
     })),
@@ -137,7 +140,7 @@ async function tourStep(graph: NavGraph, index: number) {
   // Walk to the viewpoint of the exhibit's space nearest to the close-up spot, then step in.
   const focus = focusFor(layout, found.space, obj, PERSPECTIVE, closeUpShift());
   const target = nearestNode(graph, found.space.id, focus.x, focus.z);
-  a().say({ text: index === 0 ? "This way!" : "Next stop, this way!", pose: "showing", autoHide: false, tag: "tour" });
+  a().say({ text: index === 0 ? "This way!" : "Next stop, this way!", pose: "showing", autoHide: false, tag: "tour", priority: "hint" });
   if (target && !(await walkTo(graph, target))) {
     // The visitor walked off on their own: offer to pick the tour back up.
     if (a().tour?.index === index)
