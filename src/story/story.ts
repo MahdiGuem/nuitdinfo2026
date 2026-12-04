@@ -4,7 +4,7 @@
  * Ending (every sticker found): she remembers why she is here. The Curator cannot enter his own memories, only
  * visitors can; he asked her to help destroy them, so that the future they show (weapons that end everything)
  * is never rebuilt. The bat unlocks.
- * Finale (every destroyable memory smashed): the Curator's memories are gone, hers remain, the end screen shows.
+ * Finale (every destroyable memory smashed): the Curator's memories are gone, the end screen shows.
  */
 import { wait } from "@/assistant/travel";
 import { useAssistantStore } from "@/store/assistantStore";
@@ -95,7 +95,6 @@ export async function playFinale() {
     ["That was the last one.", "sad"],
     ["The Curator's memories are gone. Tomorrow he'll wake up, and 2046 will just be a year he never saw.", "neutral"],
     ["Nobody can rebuild that future from his memories now. Not the drill, not the weapons.", "thinking"],
-    ["Only my socks and my bike are left. Those were never his to destroy.", "sad"],
     ["Thank you, visitor. Maybe the future is unwritten again.", "happy"],
   ];
   for (const [text, mood] of lines) if (!(await say(t, text, { mood }))) break;

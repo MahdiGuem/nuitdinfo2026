@@ -21,14 +21,16 @@ export function TitleScreen() {
 
   return (
     <div className={`title-screen ${leaving ? "is-leaving" : ""}`} style={{ backgroundImage: `url(${SCENE})` }}>
-      <div className="title-screen__text">
-        <p className="title-screen__kicker">A digital museum of memories</p>
-        <h1>Museum of Humanity&apos;s Successes</h1>
-        <p className="title-screen__years">2026 – 2046</p>
+      <div className="title-screen__card">
+        <div className="title-screen__text">
+          <p className="title-screen__kicker">A digital museum of memories</p>
+          <h1>Museum of Humanity&apos;s Successes</h1>
+          <p className="title-screen__years">2026 – 2046</p>
+        </div>
+        <button ref={start} className="title-screen__start" onClick={go}>
+          Start
+        </button>
       </div>
-      <button ref={start} className="title-screen__start" onClick={go}>
-        Start
-      </button>
     </div>
   );
 }

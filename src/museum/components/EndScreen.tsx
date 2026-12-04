@@ -17,7 +17,8 @@ export function EndScreen() {
         <p className="end-screen__kicker">Every memory destroyed</p>
         <h1>The future is unwritten</h1>
       </div>
-      <p>The Curator will wake up tomorrow with no memory of 2046. Nobody can rebuild that future from his trip now. Only the guide&apos;s own memories are left: a pair of socks, and a bike.</p>
+      <p>The Curator will wake up tomorrow with no memory of 2046. Nobody can rebuild that future from his trip now.</p>
+      <p className="end-screen__quote">They were so busy asking whether they could, they never stopped to ask whether they should.</p>
       <div className="end-screen__actions">
         <button ref={first} className="settings-action" onClick={startOver}>
           Start a new visit
